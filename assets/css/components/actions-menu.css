@@ -1,0 +1,153 @@
+/* actions-menu.css — kebab "more actions" dropdown for table row actions.
+ *
+ *   <div class="ttui-actions">
+ *     <button class="ttui-actions-toggle" aria-label="Row actions" aria-haspopup="true" aria-expanded="false">
+ *       <span class="ttui-kebab" aria-hidden="true"></span>
+ *     </button>
+ *     <div class="ttui-actions-menu" hidden role="menu">
+ *       <button type="button" role="menuitem">Edit channel</button>
+ *       <button type="button" role="menuitem">Enable channel</button>
+ *       <a href="…" target="_blank" rel="noopener" role="menuitem">Open owner</a>
+ *       <a href="…" role="menuitem">View events</a>
+ *     </div>
+ *   </div>
+ *
+ * The library JS wires the open/close behaviour:
+ *  - click the .ttui-actions-toggle → toggles the [hidden] attribute on
+ *    the sibling .ttui-actions-menu
+ *  - clicking anywhere else closes all open menus
+ *  - Esc key closes the active menu
+ *
+ * Inner items are styled uniformly whether they're <a> or <button> — pick
+ * whichever fits the action (navigation vs. JS handler).
+ *
+ * Markup contract:
+ *  - .ttui-actions must contain exactly one .ttui-actions-toggle and one
+ *    .ttui-actions-menu (siblings; menu must be the immediate next
+ *    sibling of the toggle for the JS to find it).
+ */
+
+/* Positioning context for the absolute menu. Used as the table cell
+   wrapper (set width via consumer-side <td>) or as any inline-block
+   wrapper outside tables. */
+.ttui-scope .ttui-actions {
+	position: relative;
+	display: inline-block;
+}
+
+/* Transparent square button — borderless so it doesn't fight the row;
+   light gray hover so it still gives feedback. */
+.ttui-scope .ttui-actions-toggle {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ttui-text);
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background var(--ttui-transition);
+	/* Reset WP-admin .button defaults if consumer accidentally combines
+	   with the WP class. */
+	min-height: 32px;
+	line-height: 1;
+}
+
+.ttui-scope .ttui-actions-toggle:hover,
+.ttui-scope .ttui-actions-toggle[aria-expanded="true"] {
+	background: #f0f1f2;
+}
+
+.ttui-scope .ttui-actions-toggle:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+/* Three vertical dots — Unicode \22EE (⋮). Pseudo-element keeps the
+   markup down to a single <span>. */
+.ttui-scope .ttui-kebab {
+	position: relative;
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+}
+
+.ttui-scope .ttui-kebab::before {
+	content: "\22EE";
+	display: block;
+	color: inherit;
+	font-size: 20px;
+	line-height: 18px;
+	text-align: center;
+}
+
+/* The dropdown panel. Right-aligned by default so the menu doesn't
+   overflow the table's right edge. Consumers can flip via a state class
+   if needed (not in v0.4 — add when first needed). */
+.ttui-scope .ttui-actions-menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 0;
+	z-index: 20;
+	min-width: 150px;
+	padding: 4px;
+	border: 0;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+	text-align: left;
+}
+
+.ttui-scope .ttui-actions-menu[hidden] {
+	display: none;
+}
+
+/* Uniform style for both <a> and <button> items. */
+.ttui-scope .ttui-actions-menu a,
+.ttui-scope .ttui-actions-menu button {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	border: 0;
+	background: transparent;
+	color: var(--ttui-text);
+	cursor: pointer;
+	font: inherit;
+	font-size: var(--ttui-font-size-sm);
+	padding: 8px 10px;
+	text-align: left;
+	text-decoration: none;
+	border-radius: 6px;
+}
+
+.ttui-scope .ttui-actions-menu a:hover,
+.ttui-scope .ttui-actions-menu button:hover,
+.ttui-scope .ttui-actions-menu a:focus-visible,
+.ttui-scope .ttui-actions-menu button:focus-visible {
+	background: #f0f7ff;
+	color: var(--ttui-accent);
+	outline: none;
+}
+
+/* Optional destructive variant — red text for irreversible actions
+   (Delete, Reverse payment, etc.). */
+.ttui-scope .ttui-actions-menu a.ttui-actions-menu-item--danger,
+.ttui-scope .ttui-actions-menu button.ttui-actions-menu-item--danger {
+	color: #b42318;
+}
+
+.ttui-scope .ttui-actions-menu a.ttui-actions-menu-item--danger:hover,
+.ttui-scope .ttui-actions-menu button.ttui-actions-menu-item--danger:hover {
+	background: #fef3f2;
+	color: #912018;
+}
+
+/* Optional divider between item groups. */
+.ttui-scope .ttui-actions-menu .ttui-actions-menu-divider {
+	height: 1px;
+	margin: 4px 2px;
+	background: #eef0f2;
+}

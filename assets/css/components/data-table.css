@@ -1,0 +1,249 @@
+/* data-table.css — generic data-table chrome.
+ *
+ * Drops the WP-list-table look in favour of a flat full-width table with
+ * #fff cells, light gray hover, and an uppercase muted header row.
+ *
+ * Markup contract:
+ *   <table class="ttui-table">
+ *     <thead>
+ *       <tr>
+ *         <th><input type="checkbox" id="…"></th>
+ *         <th class="ttui-sortable is-sorted">
+ *           Date / Time <span class="ttui-sort-indicator is-active">↓</span>
+ *         </th>
+ *         <th class="ttui-sortable">
+ *           Event <span class="ttui-sort-indicator">↓</span>
+ *         </th>
+ *         …
+ *       </tr>
+ *     </thead>
+ *     <tbody>
+ *       <tr class="is-selected">
+ *         <td><input type="checkbox"></td>
+ *         <td>…</td>
+ *         …
+ *       </tr>
+ *     </tbody>
+ *   </table>
+ *
+ * Selected-row state uses the convention-free `.is-selected` class so
+ * consumer JS can match WP's existing patterns without needing a TTUI-
+ * specific selector.
+ *
+ * Column widths and per-cell rendering (event thumb, inline edits, etc.)
+ * stay in the consumer plugin's CSS — they are not portable.
+ */
+
+/* =========================================================================
+   Scroll wrapper — required when the table is wider than its container
+   ========================================================================= */
+
+/* Wrap the <table> in this div whenever the column widths can exceed the
+ * viewport width (most data tables). Gives the table its own horizontal
+ * scroll region instead of overflowing the page — important because
+ * many admin pages clip body horizontal scroll (e.g. for full-bleed
+ * headers using .ttui-pageheader--in-wp-wrap).
+ *
+ *   <section class="ttui-card">
+ *     <header class="ttui-card-header">…</header>
+ *     <div class="ttui-table-scroll">
+ *       <table class="ttui-table">…</table>
+ *     </div>
+ *   </section>
+ */
+.ttui-scope .ttui-table-scroll {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* Floating proxy scrollbar — JS-managed.
+ *
+ * For tables taller than the viewport, the native horizontal scrollbar at
+ * the bottom of .ttui-table-scroll is unreachable without scrolling the
+ * page all the way down. The library installs a single shared proxy bar
+ * fixed to the viewport bottom that mirrors whichever .ttui-table-scroll
+ * is currently in view and has horizontal overflow. The proxy hides
+ * itself when:
+ *   - the active table-scroll's bottom edge is already on screen (so the
+ *     native scrollbar is visible too), OR
+ *   - no .ttui-table-scroll on the page has horizontal overflow.
+ *
+ * Lives outside .ttui-scope so it can be position:fixed against the
+ * viewport without inheriting scope-only styles. Visual styling is
+ * minimal — borrows the browser's native scrollbar look so it feels
+ * native on each platform.
+ */
+.ttui-table-scroll-proxy {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	z-index: 90;
+	height: 14px;
+	overflow-x: scroll;
+	overflow-y: hidden;
+	background: #fff;
+	border-top: 1px solid #e5e7eb;
+	box-shadow: 0 -2px 4px rgba(16, 24, 40, 0.04);
+	display: none;
+}
+
+.ttui-table-scroll-proxy.is-visible {
+	display: block;
+}
+
+.ttui-table-scroll-proxy-inner {
+	height: 1px;
+}
+
+/* =========================================================================
+   Base table
+   ========================================================================= */
+
+.ttui-scope .ttui-table {
+	width: 100%;
+	border: 0;
+	border-collapse: collapse;
+	background: #fff;
+	margin: 0;
+}
+
+.ttui-scope .ttui-table thead th,
+.ttui-scope .ttui-table thead td {
+	background: #f8f9fa;
+	border-bottom: 1px solid #eef0f2;
+	color: var(--ttui-text-soft);
+	font-size: var(--ttui-font-size-xs);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	padding: 12px 16px;
+	text-align: left;
+}
+
+.ttui-scope .ttui-table tbody td,
+.ttui-scope .ttui-table tbody th {
+	background: #fff;
+	border-bottom: 1px solid #f3f4f6;
+	padding: 16px;
+	vertical-align: middle;
+	color: var(--ttui-text);
+}
+
+.ttui-scope .ttui-table tbody tr:last-child td,
+.ttui-scope .ttui-table tbody tr:last-child th {
+	border-bottom: 0;
+}
+
+.ttui-scope .ttui-table tbody tr {
+	transition: background var(--ttui-transition);
+}
+
+.ttui-scope .ttui-table tbody tr:hover td,
+.ttui-scope .ttui-table tbody tr:hover th {
+	background: #fafbfc;
+}
+
+/* Selected row tint. State class is `.is-selected` rather than a
+   ttui-prefixed name — matches WP's `.current` / Bootstrap's `.active`
+   convention for transient selection state. */
+.ttui-scope .ttui-table tbody tr.is-selected td,
+.ttui-scope .ttui-table tbody tr.is-selected th {
+	background: #f0f7ff;
+}
+
+/* =========================================================================
+   Custom checkboxes inside the table
+   ========================================================================= */
+
+/* Larger (18px), rounded corners, accent-coloured check on a #fff square.
+   Replaces the native browser checkbox. Restricted to inputs INSIDE the
+   table so consumer-side toggle switches and other inputs are untouched. */
+.ttui-scope .ttui-table input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 18px;
+	height: 18px;
+	border: 1.5px solid #d0d5dd;
+	border-radius: var(--ttui-radius-sm);
+	background: #fff;
+	cursor: pointer;
+	position: relative;
+	margin: 0;
+	flex-shrink: 0;
+	vertical-align: middle;
+	transition: border-color var(--ttui-transition),
+	            background var(--ttui-transition);
+}
+
+.ttui-scope .ttui-table input[type="checkbox"]:hover {
+	border-color: var(--ttui-accent);
+}
+
+.ttui-scope .ttui-table input[type="checkbox"]:checked {
+	background: var(--ttui-accent);
+	border-color: var(--ttui-accent);
+}
+
+.ttui-scope .ttui-table input[type="checkbox"]:checked::after {
+	content: "";
+	position: absolute;
+	left: 5px;
+	top: 1px;
+	width: 5px;
+	height: 10px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+.ttui-scope .ttui-table input[type="checkbox"]:indeterminate {
+	background: var(--ttui-accent);
+	border-color: var(--ttui-accent);
+}
+
+.ttui-scope .ttui-table input[type="checkbox"]:indeterminate::after {
+	content: "";
+	position: absolute;
+	left: 3px;
+	top: 7px;
+	width: 10px;
+	height: 2px;
+	background: #fff;
+}
+
+/* =========================================================================
+   Sortable header cells
+   ========================================================================= */
+
+/* Add .ttui-sortable to a <th> to make it click-sortable. Pair with
+   .is-sorted (on the active column) and .is-active (on the indicator)
+   so the arrow shows direction without the label jumping when sort
+   changes. Non-sorted columns reserve space for the arrow. */
+.ttui-scope .ttui-table th.ttui-sortable {
+	cursor: pointer;
+	user-select: none;
+}
+
+.ttui-scope .ttui-table th.ttui-sortable:hover {
+	color: var(--ttui-text);
+}
+
+.ttui-scope .ttui-table th.ttui-sortable .ttui-sort-indicator {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-left: 4px;
+	vertical-align: -2px;
+	font-size: 12px;
+	color: var(--ttui-text-placeholder);
+	visibility: hidden;
+}
+
+.ttui-scope .ttui-table th.ttui-sortable .ttui-sort-indicator.is-active {
+	visibility: visible;
+	color: var(--ttui-accent);
+}
+
+.ttui-scope .ttui-table th.ttui-sortable.is-sorted {
+	color: var(--ttui-accent);
+}

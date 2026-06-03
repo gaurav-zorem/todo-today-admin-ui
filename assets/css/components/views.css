@@ -1,0 +1,88 @@
+/* views.css — status / view filter bar.
+ *
+ * The "All (108) | Enabled (106) | Disabled (2)" row that sits above a
+ * data table. Mirrors WordPress's classic admin "subsubsub" pattern
+ * (WP_List_Table::get_views) but with modern typography and no
+ * underlines.
+ *
+ *   <nav class="ttui-views" aria-label="Filter by status">
+ *     <button type="button" class="ttui-view is-active" data-status="">
+ *       All (<span class="ttui-views-count">108</span>)
+ *     </button>
+ *     <button type="button" class="ttui-view" data-status="1">
+ *       Enabled (<span class="ttui-views-count">106</span>)
+ *     </button>
+ *     <button type="button" class="ttui-view" data-status="0">
+ *       Disabled (<span class="ttui-views-count">2</span>)
+ *     </button>
+ *   </nav>
+ *
+ * Pipe separators between items are injected automatically via
+ * .ttui-view + .ttui-view::before, so consumer markup stays clean —
+ * no <span>|</span> required.
+ *
+ * Items can be <button> or <a> — pick whichever fits the action (JS-
+ * driven filter swap vs. plain navigation). Both styles match.
+ *
+ * The active state uses the convention-free `.is-active` class. No JS
+ * ships in the library — the consumer plugin owns click handling and
+ * state management (e.g. AJAX filter + count refresh).
+ */
+
+.ttui-scope .ttui-views {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 18px;
+	color: var(--ttui-text-muted);
+	font-size: var(--ttui-font-size);
+}
+
+/* Base item — button or anchor. Looks like a flat link until active. */
+.ttui-scope .ttui-view {
+	border: 0;
+	background: transparent;
+	color: var(--ttui-accent);
+	cursor: pointer;
+	font: inherit;
+	padding: 0;
+	text-decoration: none;
+	transition: color var(--ttui-transition);
+}
+
+.ttui-scope .ttui-view:hover,
+.ttui-scope .ttui-view:focus-visible {
+	color: var(--ttui-accent);
+	text-decoration: underline;
+	outline: none;
+}
+
+/* Active item — darker text, no link colour. */
+.ttui-scope .ttui-view.is-active {
+	color: var(--ttui-text-strong);
+	cursor: default;
+}
+
+.ttui-scope .ttui-view.is-active:hover,
+.ttui-scope .ttui-view.is-active:focus-visible {
+	color: var(--ttui-text-strong);
+	text-decoration: none;
+}
+
+/* Auto-injected pipe between adjacent items. The :first-child rule
+   doesn't apply (no preceding sibling), so the first item never gets a
+   leading pipe even if its position in the DOM changes. */
+.ttui-scope .ttui-view + .ttui-view::before {
+	content: "|";
+	color: var(--ttui-text-muted);
+	margin-right: 8px;
+	font-weight: 400;
+	cursor: default;
+}
+
+/* Count number inside an item. Optional — gives consumers a stable
+   selector to update via AJAX without re-rendering the label. */
+.ttui-scope .ttui-views-count {
+	font-variant-numeric: tabular-nums;
+}

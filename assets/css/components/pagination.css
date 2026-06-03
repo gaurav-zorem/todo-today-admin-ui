@@ -1,0 +1,63 @@
+/* pagination.css — numbered pill pagination.
+ *
+ *   <nav class="ttui-pagination">
+ *     <button class="ttui-page-btn" disabled>‹</button>
+ *     <button class="ttui-page-btn is-active">1</button>
+ *     <button class="ttui-page-btn">2</button>
+ *     <button class="ttui-page-btn">3</button>
+ *     <span class="ttui-page-gap">…</span>
+ *     <button class="ttui-page-btn">7</button>
+ *     <button class="ttui-page-btn">›</button>
+ *   </nav>
+ *
+ * Centered, wraps on narrow screens. The active page button takes the
+ * accent colour as background; disabled (prev/next at the edges) fades
+ * to 40% opacity.
+ */
+
+.ttui-scope .ttui-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 14px 0 4px;
+	flex-wrap: wrap;
+}
+
+.ttui-scope .ttui-page-btn {
+	min-width: 36px;
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid #d0d5dd;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--ttui-text);
+	cursor: pointer;
+	font: inherit;
+	font-size: var(--ttui-font-size-sm);
+	transition: border-color var(--ttui-transition),
+	            color var(--ttui-transition),
+	            background var(--ttui-transition);
+}
+
+.ttui-scope .ttui-page-btn:hover:not(:disabled):not(.is-active) {
+	border-color: var(--ttui-accent);
+	color: var(--ttui-accent);
+}
+
+.ttui-scope .ttui-page-btn.is-active {
+	background: var(--ttui-accent);
+	border-color: var(--ttui-accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+.ttui-scope .ttui-page-btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.ttui-scope .ttui-page-gap {
+	color: var(--ttui-text-placeholder);
+	padding: 0 2px;
+}

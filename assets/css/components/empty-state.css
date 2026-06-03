@@ -1,0 +1,37 @@
+/* empty-state.css — illustrated "no results" panel.
+ *
+ *   <div class="ttui-empty-state">
+ *     <span class="dashicons dashicons-search"></span>
+ *     <h2>No results</h2>
+ *     <p>Try adjusting the filters or clearing the search.</p>
+ *   </div>
+ *
+ * Dashed border + centered text + faded icon. Drop in place of the table
+ * body when a filter yields zero rows.
+ */
+
+.ttui-scope .ttui-empty-state {
+	background: #fff;
+	border: 1px dashed var(--ttui-border-strong);
+	border-radius: 6px;
+	text-align: center;
+	padding: 36px 20px;
+	color: var(--ttui-text-muted);
+}
+
+.ttui-scope .ttui-empty-state .dashicons {
+	font-size: 36px;
+	width: 36px;
+	height: 36px;
+	opacity: 0.5;
+}
+
+.ttui-scope .ttui-empty-state h2 {
+	margin: 8px 0 6px;
+	font-size: 1.1em;
+	color: #1d2327;
+}
+
+.ttui-scope .ttui-empty-state p {
+	margin: 4px 0;
+}

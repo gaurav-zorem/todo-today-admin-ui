@@ -1,0 +1,36 @@
+/* reset.css — minimal, scoped reset.
+ *
+ * Only resets things that meaningfully shift TTUI components when WP's admin
+ * stylesheet bleeds in. Stays inside .ttui-scope so the rest of wp-admin is
+ * untouched.
+ */
+
+.ttui-scope,
+.ttui-scope *,
+.ttui-scope *::before,
+.ttui-scope *::after {
+	box-sizing: border-box;
+}
+
+.ttui-scope {
+	font-family: var(--ttui-font);
+	font-size: var(--ttui-font-size);
+	color: var(--ttui-text);
+	line-height: 1.5;
+}
+
+/* WP admin inputs default to height:30px with a 28px line-height which
+   collides with our pinned --ttui-field-h. Inputs that opt into a TTUI
+   field class will override; the rest stay native. */
+.ttui-scope .ttui-field,
+.ttui-scope .ttui-search-field input[type="search"] {
+	font-family: inherit;
+}
+
+/* WP admin .button has its own padding/line-height that wrecks our pill
+   buttons. Anything explicitly marked .ttui-btn-pill / .ttui-btn opts out. */
+.ttui-scope .ttui-btn,
+.ttui-scope .ttui-btn-pill {
+	font-family: inherit;
+	line-height: 1;
+}

@@ -1,0 +1,143 @@
+/* page-header.css — top-of-page band: brand mark + title + version pill +
+ * optional action buttons on the right.
+ *
+ * Two layout variants the consumer picks via modifier:
+ *
+ *   <header class="ttui-pageheader">                       (default)
+ *   <header class="ttui-pageheader ttui-pageheader--sticky">    (sticks)
+ *   <header class="ttui-pageheader ttui-pageheader--in-wp-wrap"> (negates
+ *           .wrap's 10px top + 20px side gutters so the band reaches the
+ *           edges of #wpbody-content)
+ *
+ * Markup contract:
+ *
+ *   <header class="ttui-pageheader">
+ *     <div class="ttui-pageheader-left">
+ *       <div class="ttui-pageheader-brand" aria-hidden="true">
+ *         <span class="material-symbols-outlined">payments</span>
+ *       </div>
+ *       <div class="ttui-pageheader-title">
+ *         <h1>Affiliate Billing</h1>
+ *         <span class="ttui-pageheader-version">v1.2.22</span>
+ *       </div>
+ *     </div>
+ *     <div class="ttui-pageheader-right">
+ *       <a class="ttui-btn ttui-btn--outline" href="…">
+ *         <span class="dashicons dashicons-visibility"></span> View
+ *       </a>
+ *       <a class="ttui-btn ttui-btn--primary" href="…">
+ *         <span class="dashicons dashicons-art"></span> Customize
+ *       </a>
+ *     </div>
+ *   </header>
+ *
+ * The right slot is optional — omit it for the AB-style "brand + title +
+ * version only" header.
+ *
+ * The brand-mark accepts either a Material Symbols glyph or a
+ * dashicon — both are sized 22px by the icon rule below.
+ */
+
+.ttui-scope .ttui-pageheader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	background: #fff;
+	border: 0;
+	border-bottom: 1px solid #e5e7eb;
+	border-radius: 0;
+	box-shadow: none;
+	padding: 14px 20px;
+	margin: 0 0 18px;
+}
+
+/* Sticky variant — sticks to the top of the viewport, offset by WP's
+   admin-bar height (32px). Use when the page has a tall scrollable
+   body so the title and actions stay reachable. */
+.ttui-scope .ttui-pageheader--sticky {
+	position: sticky;
+	top: 32px;
+	z-index: 100;
+	box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+/* When the header lives inside a WordPress .wrap (which has 10px top +
+   20px side gutters), use this modifier to bleed the band to the edges
+   of #wpbody-content. The page also needs `overflow-x: clip` on body
+   to prevent the negative margins from triggering a horizontal
+   scrollbar — apply that in consumer CSS, scoped to the specific
+   admin page. */
+.ttui-scope .ttui-pageheader--in-wp-wrap {
+	margin: -10px -20px 18px;
+}
+
+/* Left / Right clusters. */
+.ttui-scope .ttui-pageheader-left {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.ttui-scope .ttui-pageheader-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+/* Brand mark — 44px rounded square with a colored bg (default near-
+   black) and a white glyph. Override --ttui-pageheader-brand-bg in a
+   more specific scope to give each plugin its own colour. */
+.ttui-scope .ttui-pageheader-brand {
+	width: 44px;
+	height: 44px;
+	background: var(--ttui-pageheader-brand-bg, #171717);
+	color: #fff;
+	border-radius: var(--ttui-radius-lg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.ttui-scope .ttui-pageheader-brand .material-symbols-outlined,
+.ttui-scope .ttui-pageheader-brand .dashicons {
+	font-size: var(--ttui-icon-lg);
+	width: var(--ttui-icon-lg);
+	height: var(--ttui-icon-lg);
+	color: #fff;
+}
+
+/* Title cluster — h1 next to the version pill, vertically centred. */
+.ttui-scope .ttui-pageheader-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.ttui-scope .ttui-pageheader-title h1 {
+	font-family: var(--ttui-font);
+	font-size: 20px;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	color: var(--ttui-text-strong);
+	margin: 0;
+	padding: 0;
+	line-height: 1.2;
+}
+
+/* Version pill — small uppercase chip beside the title. */
+.ttui-scope .ttui-pageheader-version {
+	font-family: var(--ttui-font);
+	background: #f3f4f6;
+	color: var(--ttui-text-soft);
+	font-size: var(--ttui-font-size-xs);
+	padding: 2px 9px;
+	border-radius: var(--ttui-radius-pill);
+	border: 1px solid #e5e7eb;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+}

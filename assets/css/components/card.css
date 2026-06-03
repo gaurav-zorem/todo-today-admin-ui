@@ -1,0 +1,81 @@
+/* card.css — white rounded frame that wraps a data table or other
+ * dashboard content, plus its optional header strip.
+ *
+ *   <section class="ttui-card">
+ *     <header class="ttui-card-header">
+ *       <span class="ttui-card-header-text">Showing 5 events · ฿3,600</span>
+ *       <div class="ttui-card-toolbar">
+ *         <button class="ttui-btn-ghost">Columns</button>
+ *         <label class="ttui-perpage">
+ *           Per page
+ *           <select class="ttui-perpage-select"></select>
+ *         </label>
+ *       </div>
+ *     </header>
+ *     <table class="ttui-table">…</table>
+ *   </section>
+ *
+ * overflow: visible so popovers (e.g. column-visibility) can extend below
+ * the card when the table is short. The card's contents have the same
+ * #fff background as the card itself, so removing overflow:hidden doesn't
+ * expose square corners poking out of the rounded card.
+ */
+
+.ttui-scope .ttui-card {
+	background: #fff;
+	border-radius: var(--ttui-radius);
+	box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06),
+	            0 1px 2px rgba(16, 24, 40, 0.04);
+	overflow: visible;
+}
+
+/* Optional header strip — count text on the left, toolbar on the right. */
+.ttui-scope .ttui-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 20px;
+	color: #475467;
+	font-size: var(--ttui-font-size-sm);
+	border-bottom: 1px solid #eef0f2;
+}
+
+.ttui-scope .ttui-card-header-text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Right-side cluster inside the card header — typically a Columns popover
+   button + a per-page selector. */
+.ttui-scope .ttui-card-toolbar {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	flex-shrink: 0;
+}
+
+/* Per-page label + native <select> combination. The select is smaller
+   (32px) than the filter-bar's .ttui-field, deliberately — it sits
+   inside a card header strip and shouldn't dominate. */
+.ttui-scope .ttui-perpage {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+	font-size: 12px;
+}
+
+.ttui-scope .ttui-perpage-select {
+	height: 32px;
+	border-radius: 6px;
+	border: 1px solid #d0d5dd;
+	background: #fff;
+	padding: 0 26px 0 10px;
+	font-size: var(--ttui-font-size-sm);
+	color: var(--ttui-text);
+	cursor: pointer;
+	min-height: 32px;
+	min-width: 64px;
+	line-height: 28px;
+}

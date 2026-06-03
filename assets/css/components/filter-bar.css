@@ -1,0 +1,247 @@
+/* filter-bar.css
+ *
+ * Top-of-page filter row composed of:
+ *  .ttui-filter-bar           — outer wrapper, transparent on the WP page bg
+ *    .ttui-filter-grid        — grid container (default 5 columns, responsive)
+ *      .ttui-filter           — slot wrapper (positioning context for popovers)
+ *    .ttui-filter-actions-row — optional row of action pills below the grid
+ *
+ * Field primitive (reusable inside / outside the filter bar):
+ *  .ttui-field                — 44px-tall pill: button or <select>
+ *    .ttui-field-value        — label text, truncates with ellipsis
+ *    .ttui-field-icon         — leading or trailing icon slot
+ *
+ * Search field primitive (used both in the filter bar and the bulk bar):
+ *  .ttui-search-field         — 44px-tall input wrapper
+ *    .ttui-search-icon
+ *    input[type="search"]
+ *
+ * Loading affordances:
+ *  .ttui-filter-loading       — inline "Loading…" badge with spinner
+ *  .ttui-spinner              — standalone 14px spinner
+ *
+ * Markup contract:
+ *   Everything must be inside an ancestor with the class .ttui-scope. The
+ *   styles below do not work outside that scope.
+ */
+
+/* =========================================================================
+   Filter bar layout
+   ========================================================================= */
+
+.ttui-scope .ttui-filter-bar {
+	background: transparent;
+	border: 0;
+	padding: 0;
+	margin-bottom: 14px;
+}
+
+.ttui-scope .ttui-filter-grid {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 12px;
+	max-width: 1480px;
+}
+
+.ttui-scope .ttui-filter {
+	position: relative;
+	min-width: 0;
+}
+
+.ttui-scope .ttui-filter-actions-row {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+/* Sibling form receiving HTML5 form= attribute submits (so consumer can keep
+   secondary forms visually inside the filter bar without nesting <form>s). */
+.ttui-scope .ttui-hidden-form {
+	display: none;
+}
+
+@media (max-width: 900px) {
+	.ttui-scope .ttui-filter-grid {
+		grid-template-columns: repeat(2, 1fr);
+		max-width: none;
+	}
+}
+
+@media (max-width: 600px) {
+	.ttui-scope .ttui-filter-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* =========================================================================
+   .ttui-field — the universal 44px pill (button or <select>)
+   ========================================================================= */
+
+.ttui-scope .ttui-field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	height: var(--ttui-field-h);
+	padding: 0 12px 0 14px;
+	background: #fff;
+	border: 1px solid var(--ttui-border-field);
+	border-radius: var(--ttui-radius);
+	font-size: var(--ttui-font-size);
+	color: var(--ttui-text);
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: var(--ttui-shadow-sm);
+	text-align: left;
+	outline: none;
+	transition: border-color var(--ttui-transition),
+	            box-shadow var(--ttui-transition);
+}
+
+.ttui-scope .ttui-field:hover {
+	border-color: var(--ttui-border-hover);
+}
+
+.ttui-scope .ttui-field:focus {
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+.ttui-scope .ttui-field-value {
+	flex: 1 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--ttui-text);
+	/* 1.5 (not 1) so the line box can contain descenders like "g" in
+	   "Koh Phangan" without overflow:hidden clipping them. Parent is a
+	   fixed-height flex centre, so this doesn't grow the row. */
+	line-height: 1.5;
+}
+
+.ttui-scope .ttui-field-icon {
+	color: var(--ttui-text-placeholder);
+	font-size: var(--ttui-icon);
+	width: var(--ttui-icon);
+	height: var(--ttui-icon);
+	line-height: 1;
+	flex-shrink: 0;
+}
+
+/* Native <select>: strip chrome, paint a custom chevron so the height matches
+   the button-based fields exactly. */
+.ttui-scope select.ttui-field {
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	padding-right: 36px;
+	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%2398a2b3' d='M6 8 0 0h12z'/></svg>");
+	background-repeat: no-repeat;
+	background-position: right 14px center;
+}
+
+/* =========================================================================
+   .ttui-search-field — 44px-tall search input wrapper
+   ========================================================================= */
+
+.ttui-scope .ttui-search-field {
+	position: relative;
+	display: flex;
+	align-items: center;
+	background: #fff;
+	border: 1px solid var(--ttui-border-field);
+	border-radius: var(--ttui-radius);
+	height: var(--ttui-field-h);
+	box-shadow: var(--ttui-shadow-sm);
+	transition: border-color var(--ttui-transition),
+	            box-shadow var(--ttui-transition);
+}
+
+.ttui-scope .ttui-search-field:hover {
+	border-color: var(--ttui-border-hover);
+}
+
+.ttui-scope .ttui-search-field:focus-within {
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+.ttui-scope .ttui-search-icon {
+	flex-shrink: 0;
+	margin: 0 8px 0 12px;
+	color: var(--ttui-text-placeholder);
+	font-size: var(--ttui-icon);
+	width: var(--ttui-icon);
+	height: var(--ttui-icon);
+	line-height: 1;
+}
+
+.ttui-scope .ttui-search-field input[type="search"] {
+	flex: 1 1 auto;
+	height: 100%;
+	padding: 0 12px 0 0;
+	border: 0;
+	background: transparent;
+	font-size: var(--ttui-font-size);
+	color: var(--ttui-text);
+	outline: none;
+	box-shadow: none;
+	min-width: 0;
+	/* Strip native search chrome — WP admin's global input rules set
+	   line-height:28px and WebKit adds a clear-X + rounded corners,
+	   which together push the text off centre. */
+	appearance: none;
+	-webkit-appearance: none;
+	line-height: 1.4;
+	margin: 0;
+}
+
+.ttui-scope .ttui-search-field input[type="search"]::placeholder {
+	color: var(--ttui-text-placeholder);
+}
+
+.ttui-scope .ttui-search-field input[type="search"]::-webkit-search-cancel-button,
+.ttui-scope .ttui-search-field input[type="search"]::-webkit-search-decoration {
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+/* Bulk-bar variant: fixed width so it matches the bulk-op select's weight. */
+.ttui-scope .ttui-bulk-search {
+	width: 260px;
+	flex-shrink: 0;
+}
+
+/* =========================================================================
+   Loading affordances
+   ========================================================================= */
+
+/* Lives inline in the bulk-bar so toggling [hidden] doesn't push the page
+   vertically. Guarded with :not([hidden]) so the inline-flex display rule
+   doesn't override the UA [hidden] { display:none } rule. */
+.ttui-scope .ttui-filter-loading {
+	display: none;
+}
+
+.ttui-scope .ttui-filter-loading:not([hidden]) {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--ttui-text-muted);
+	font-size: var(--ttui-font-size-sm);
+}
+
+.ttui-scope .ttui-spinner {
+	display: inline-block;
+	width: var(--ttui-icon-sm);
+	height: var(--ttui-icon-sm);
+	border: 2px solid #d0d5dd;
+	border-top-color: var(--ttui-accent);
+	border-radius: 50%;
+	animation: ttui-spin 0.8s linear infinite;
+}
+
+@keyframes ttui-spin {
+	to { transform: rotate(360deg); }
+}

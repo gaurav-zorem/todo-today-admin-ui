@@ -1,0 +1,26 @@
+/* ttui.css — single entry point loaded as the 'ttui-css' handle.
+ *
+ * Pulls in tokens first, then the scoped reset, then component layers.
+ * Component files are isolated so they can be diffed and reasoned about
+ * one at a time. Adding a component = create components/<name>.css and
+ * add an @import line below.
+ *
+ * @import in CSS issues sequential HTTP requests in the browser. For an
+ * admin-only library this is acceptable; if it becomes a hot path later
+ * we can switch to a manual concat step without changing the public API.
+ */
+
+@import url("tokens.css");
+@import url("reset.css");
+
+/* --- Components ----------------------------------------------------- */
+@import url("components/page-header.css");
+@import url("components/views.css");
+@import url("components/filter-bar.css");
+@import url("components/card.css");
+@import url("components/data-table.css");
+@import url("components/badge.css");
+@import url("components/button.css");
+@import url("components/actions-menu.css");
+@import url("components/pagination.css");
+@import url("components/empty-state.css");

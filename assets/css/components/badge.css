@@ -1,0 +1,55 @@
+/* badge.css — status pills for state indicators in tables, cards, modals.
+ *
+ * Base + 5 status modifiers. The base pill is colour-agnostic; each
+ * modifier sets background + text colour for a semantic state.
+ *
+ *   <span class="ttui-badge ttui-badge-paid">Paid</span>
+ *   <span class="ttui-badge ttui-badge-pending">Pending</span>
+ *   <span class="ttui-badge ttui-badge-unpaid">Unpaid</span>
+ *   <span class="ttui-badge ttui-badge-cancelled">Cancelled</span>
+ *   <span class="ttui-badge ttui-badge-reversed">Reversed</span>
+ *
+ * Consumers can add their own modifier classes inside .ttui-scope without
+ * touching the library — same pattern as Bootstrap's .btn-success etc.
+ */
+
+.ttui-scope .ttui-badge {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	min-width: 72px;
+	text-align: center;
+}
+
+/* Active / settled — dark filled pill. */
+.ttui-scope .ttui-badge-paid {
+	background: #101828;
+	color: #fff;
+}
+
+/* In-progress — warm amber filled pill. */
+.ttui-scope .ttui-badge-pending {
+	background: #b54708;
+	color: #fff;
+}
+
+/* Inert / awaiting — muted gray. */
+.ttui-scope .ttui-badge-unpaid {
+	background: #f2f4f7;
+	color: #475467;
+}
+
+/* Voided — even more muted than unpaid; denotes "no further action". */
+.ttui-scope .ttui-badge-cancelled {
+	background: #f2f4f7;
+	color: #98a2b3;
+}
+
+/* Rolled back — warm light bg with dark warm text; distinct from pending. */
+.ttui-scope .ttui-badge-reversed {
+	background: #fef3c7;
+	color: #92400e;
+}

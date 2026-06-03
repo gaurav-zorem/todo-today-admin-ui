@@ -1,0 +1,163 @@
+/* button.css — button primitives.
+ *
+ * Icon-only button (square dashicon container):
+ *   .ttui-btn-icon          32px white-bg ghost with accent on hover
+ *   .ttui-btn-icon--primary accent-filled, white icon
+ *
+ * Text-label button (text + optional leading icon):
+ *   .ttui-btn               base shape only
+ *   .ttui-btn--primary      dark filled
+ *   .ttui-btn--outline      white bg, gray border, dark text
+ *
+ * Both families share the same `:disabled` semantics — no extra class
+ * required; opacity drops + cursor changes via the native :disabled
+ * pseudo. Hover/focus rings are scoped with :not(:disabled) so disabled
+ * buttons stay quiet.
+ */
+
+.ttui-scope .ttui-btn-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	background: #fff;
+	border: 1px solid var(--ttui-border-field);
+	border-radius: 6px;
+	color: var(--ttui-text);
+	cursor: pointer;
+	box-shadow: var(--ttui-shadow-sm);
+	transition: border-color var(--ttui-transition),
+	            background var(--ttui-transition),
+	            color var(--ttui-transition);
+	/* Reset WP-admin button defaults that bleed in when consumers also
+	   put .button on the element. WP's .button sets a min-height of 30px
+	   and a 28px line-height which together push the dashicon off centre. */
+	min-height: 32px;
+	line-height: 1;
+}
+
+.ttui-scope .ttui-btn-icon:hover:not(:disabled) {
+	border-color: var(--ttui-accent);
+	color: var(--ttui-accent);
+}
+
+.ttui-scope .ttui-btn-icon:focus:not(:disabled) {
+	outline: none;
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+.ttui-scope .ttui-btn-icon:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.ttui-scope .ttui-btn-icon .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 1;
+}
+
+/* Filled-accent variant. White icon on the accent background. Hover and
+   focus keep the same fill (no border swap) since the button is already
+   the strongest visual state. */
+.ttui-scope .ttui-btn-icon--primary {
+	background: var(--ttui-accent);
+	border-color: var(--ttui-accent);
+	color: #fff;
+}
+
+.ttui-scope .ttui-btn-icon--primary:hover:not(:disabled) {
+	background: var(--ttui-accent);
+	border-color: var(--ttui-accent);
+	color: #fff;
+	filter: brightness(1.08);
+}
+
+.ttui-scope .ttui-btn-icon--primary:focus:not(:disabled) {
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+/* =========================================================================
+   .ttui-btn — text-label button (with optional leading icon).
+   ========================================================================= */
+
+.ttui-scope .ttui-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 8px 14px;
+	border-radius: var(--ttui-radius-lg);
+	font-family: var(--ttui-font);
+	font-size: var(--ttui-font-size-sm);
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--ttui-text);
+	transition: background var(--ttui-transition),
+	            color var(--ttui-transition),
+	            border-color var(--ttui-transition);
+	/* Reset WP-admin .button defaults if consumer combines with .button.
+	   WP forces min-height:30px + a 28px line-height that push the label
+	   off centre when paired with a leading icon. */
+	min-height: 36px;
+	box-shadow: none;
+}
+
+.ttui-scope .ttui-btn:focus-visible:not(:disabled) {
+	outline: none;
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+.ttui-scope .ttui-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* Leading-icon sizing — sized to sit alongside 13px text without
+   dominating. Works with both Material Symbols and dashicons. */
+.ttui-scope .ttui-btn .material-symbols-outlined,
+.ttui-scope .ttui-btn .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 1;
+}
+
+/* Primary — dark filled (near-black), white label. The strongest CTA
+   on a page; reserve for one or two per view. */
+.ttui-scope .ttui-btn--primary {
+	background: #111827;
+	color: #fff;
+	border-color: #111827;
+}
+
+.ttui-scope .ttui-btn--primary:hover:not(:disabled),
+.ttui-scope .ttui-btn--primary:focus-visible:not(:disabled) {
+	background: #1f2937;
+	color: #fff;
+	border-color: #1f2937;
+}
+
+/* Outline — white bg, light gray border, dark label. Secondary action
+   sitting next to a primary. */
+.ttui-scope .ttui-btn--outline {
+	background: #fff;
+	color: #374151;
+	border-color: #d1d5db;
+}
+
+.ttui-scope .ttui-btn--outline:hover:not(:disabled),
+.ttui-scope .ttui-btn--outline:focus-visible:not(:disabled) {
+	background: #f9fafb;
+	color: var(--ttui-text-strong);
+	border-color: #d1d5db;
+}
