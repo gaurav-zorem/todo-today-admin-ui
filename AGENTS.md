@@ -1,6 +1,6 @@
 # Todo.today Admin UI — Reference for AI agents
 
-> **Version covered:** `0.8.0`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
+> **Version covered:** `0.9.0`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
 >
 > **What this file is for:** This is the complete reference for AI agents working with the Todo.today Admin UI library. Read it once, then you have everything needed to (a) build a new WordPress admin page using these components or (b) migrate an existing admin page to use them. No external lookups required.
 
@@ -694,7 +694,342 @@ For non-financial domains, map your states to these five semantics:
 - Disable prev/next at boundaries with the `disabled` attribute, NOT by removing them — keeps the row width predictable.
 - Set `data-page` on each button so the click handler can read the target page without parsing the label text (which may be translated).
 
-### 5.13 Empty state
+### 5.13 Bulk actions bar
+
+**Purpose:** Row that sits between the filter bar and the data table: a bulk-action `<select>`, optional search input, loading spinner, and selected-count counter.
+
+**Markup:**
+
+```html
+<form method="post" class="ttui-bulk-form" id="my-bulk-form">
+    <div class="ttui-bulk-bar">
+        <select name="bulk_op" class="ttui-bulk-op ttui-field" disabled>
+            <option value="">Bulk Actions</option>
+            <option value="mark_paid">Mark as paid</option>
+            <option value="export">Export to CSV</option>
+        </select>
+
+        <div class="ttui-search-field ttui-bulk-search">
+            <span class="dashicons dashicons-search ttui-search-icon" aria-hidden="true"></span>
+            <input type="search" name="s" placeholder="Search by title">
+        </div>
+
+        <span class="ttui-filter-loading" hidden aria-live="polite">
+            <span class="ttui-spinner" aria-hidden="true"></span> Updating…
+        </span>
+
+        <span class="ttui-bulk-count" aria-live="polite">0 selected</span>
+    </div>
+
+    <!-- Data table follows inside the same form so the checkboxes submit. -->
+</form>
+```
+
+**Class reference:**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-bulk-form` | Outer `<form>` element. 14px top margin. |
+| `.ttui-bulk-bar` | Inner flex row containing the selector / search / spinner / count. Wraps on narrow screens. |
+| `.ttui-bulk-op.ttui-field` | The bulk-action `<select>`. Fixed at 220px to balance the search field. |
+| `.ttui-bulk-amount.ttui-field` | Optional narrow numeric input (140px, tabular-nums, right-aligned) for bulk operations that prompt for a value. |
+| `.ttui-bulk-count` | "N selected" counter. `margin-left: auto` pushes it to the far right. |
+| `.ttui-bulk-shortcuts` | Optional inline cluster for icon-button shortcuts. |
+
+**Notes:**
+
+- The library does NOT ship JS for the bulk bar. Consumer plugin handles: enable/disable the `<select>` based on row selection, run the bulk operation on submit, refresh the count text, etc.
+- Pair with `.ttui-search-field` and `.ttui-bulk-search` (§5.4) for the search input.
+- The loading indicator uses `.ttui-filter-loading` (§5.5) — same primitive, used in both filter bar and bulk bar.
+
+**Gotchas:**
+
+- The bulk-action select MUST also carry `.ttui-field` for height/border styling. Bare `.ttui-bulk-op` alone has no visual; the layout rule `.ttui-bulk-op.ttui-field` is a compound selector.
+- Wrap the entire bulk bar PLUS the data table in `.ttui-bulk-form` so the row checkboxes submit with the bulk operation.
+
+### 5.14 Searchable single-select
+
+**Purpose:** Filter-as-you-type dropdown replacing a native `<select>` for lists too long to scroll comfortably (Local Channel, Creator, Tag, etc.).
+
+**Markup:**
+
+```html
+<div class="ttui-searchselect" data-name="location_id">
+    <input type="hidden" name="location_id" value="0">
+
+    <button type="button" class="ttui-field ttui-searchselect-toggle"
+            aria-haspopup="listbox" aria-expanded="false">
+        <span class="ttui-field-value ttui-searchselect-label">All Locations</span>
+        <span class="dashicons dashicons-arrow-down-alt2 ttui-field-icon" aria-hidden="true"></span>
+    </button>
+
+    <div class="ttui-searchselect-panel" hidden>
+        <div class="ttui-searchselect-search">
+            <span class="dashicons dashicons-search" aria-hidden="true"></span>
+            <input type="text" class="ttui-searchselect-input" placeholder="Search locations">
+        </div>
+        <ul class="ttui-searchselect-options" role="listbox">
+            <li role="option" class="ttui-searchselect-option is-selected" data-value="0">All Locations</li>
+            <li role="option" class="ttui-searchselect-option" data-value="1">Koh Phangan (5)</li>
+            <li role="option" class="ttui-searchselect-option" data-value="2">Chiang Mai (3)</li>
+        </ul>
+    </div>
+</div>
+```
+
+**Class reference:**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-searchselect` | Outer wrapper. `position: relative` for the absolute panel. |
+| `.ttui-searchselect-toggle` | Combines with `.ttui-field` — the visible 44px button that opens the panel. |
+| `.ttui-searchselect-label` | Label inside the toggle. Use alongside `.ttui-field-value` for the truncate-with-ellipsis behavior. |
+| `.ttui-searchselect-panel` | The dropdown panel. Toggle visibility via the `hidden` attribute. |
+| `.ttui-searchselect-search` | Search input wrapper at the top of the panel. |
+| `.ttui-searchselect-input` | The `<input type="text">` inside the search wrapper. 34px tall, focus ring. |
+| `.ttui-searchselect-options` | Scrollable `<ul>` of options. Capped at 280px max-height. |
+| `.ttui-searchselect-option` | Each `<li>` option. |
+| `.is-selected` | Marks the currently-selected option. Solid accent fill. |
+| `[hidden]` (on options) | Hidden by the search filter. Set programmatically by the consumer. |
+
+**Consumer JS responsibilities:**
+
+- **Open / close** the panel: toggle `[hidden]` on `.ttui-searchselect-panel`, sync `aria-expanded` on the toggle.
+- **Filter on type:** read the `.ttui-searchselect-input` value, set `[hidden]` on options whose `textContent` doesn't match.
+- **Click on an option:** update the hidden input value, update the `.ttui-searchselect-label` text, move `.is-selected` to the new option, close the panel, trigger the consumer's downstream action (e.g. AJAX reload).
+- **Outside-click close** and **Esc close**.
+- **AJAX option refresh:** when sibling filters change and the option list needs to update, replace the `.ttui-searchselect-options` innerHTML; library styling continues to apply.
+
+**Library does NOT ship JS** because the AJAX refresh lifecycle and the consumer's data pipeline are tightly coupled — generic init would either be too rigid or duplicate work.
+
+**Gotchas:**
+
+- The toggle button MUST carry both `.ttui-field` AND `.ttui-searchselect-toggle`. The first gives it height/border; the second gives it `width: 100%; cursor: pointer`.
+- After an AJAX refresh of the options list, recompute the `.is-selected` option from the hidden input value — don't trust the server-rendered HTML to have the right `.is-selected` if the user changed selection between the request and response.
+- Use `data-value` on each option (not the visible text) to map back to the hidden input value.
+
+### 5.15 Date range picker
+
+**Purpose:** WC-Analytics-style date range popover hanging below a `.ttui-field` toggle button. Two tabs (Presets / Custom), each with its own pane; Custom includes a month calendar with range-pick interaction.
+
+**Trigger markup:**
+
+```html
+<div class="ttui-filter ttui-filter-daterange">
+    <button type="button" class="ttui-field ttui-daterange-toggle"
+            aria-haspopup="true" aria-expanded="false">
+        <span class="ttui-field-value ttui-daterange-label">Jun 1, 2026 – Jun 30, 2026</span>
+        <span class="dashicons dashicons-calendar-alt ttui-field-icon" aria-hidden="true"></span>
+    </button>
+    <div class="ttui-daterange-popover" hidden>
+        <!-- popover content (below) -->
+    </div>
+    <input type="hidden" name="start_date" value="2026-06-01">
+    <input type="hidden" name="end_date"   value="2026-06-30">
+</div>
+```
+
+**Popover content:**
+
+```html
+<div class="ttui-dr-header">SELECT A DATE RANGE</div>
+
+<div class="ttui-dr-tabs" role="tablist">
+    <button type="button" class="ttui-dr-tab is-active" data-tab="presets" role="tab" aria-selected="true">Presets</button>
+    <button type="button" class="ttui-dr-tab" data-tab="custom" role="tab" aria-selected="false">Custom</button>
+</div>
+
+<div class="ttui-dr-pane ttui-dr-pane-presets" data-pane="presets">
+    <div class="ttui-dr-preset-grid">
+        <button type="button" class="ttui-dr-preset" data-preset="today" data-start="2026-06-15" data-end="2026-06-15">
+            <span class="ttui-dr-marker" aria-hidden="true"></span>
+            <span class="ttui-dr-preset-label">Today</span>
+        </button>
+        <!-- more presets in a 2-column grid -->
+    </div>
+</div>
+
+<div class="ttui-dr-pane ttui-dr-pane-custom" data-pane="custom" hidden>
+    <div class="ttui-dr-inputs">
+        <div class="ttui-dr-input-wrap">
+            <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
+            <input type="date" placeholder="mm/dd/yyyy">
+        </div>
+        <span class="ttui-dr-to">to</span>
+        <div class="ttui-dr-input-wrap">
+            <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
+            <input type="date" placeholder="mm/dd/yyyy">
+        </div>
+    </div>
+    <div class="ttui-dr-calendar">
+        <!-- Calendar markup rendered by consumer JS (see below) -->
+    </div>
+</div>
+
+<div class="ttui-dr-footer">
+    <button type="button" class="ttui-dr-reset button" hidden>Reset</button>
+    <button type="button" class="button button-primary ttui-dr-update">Update</button>
+</div>
+```
+
+**Calendar markup (consumer-rendered into `.ttui-dr-calendar`):**
+
+```html
+<div class="ttui-dr-cal-nav">
+    <button class="ttui-dr-cal-arrow" data-nav="prev" aria-label="Previous month">&larr;</button>
+    <span class="ttui-dr-cal-title">June 2026</span>
+    <button class="ttui-dr-cal-arrow" data-nav="next" aria-label="Next month">&rarr;</button>
+</div>
+<div class="ttui-dr-cal-grid">
+    <div class="ttui-dr-cal-dayhead">Su</div>
+    <!-- ... Mo Tu We Th Fr Sa ... -->
+    <div class="ttui-dr-cal-dayhead">Sa</div>
+    <button class="ttui-dr-cal-day is-other" data-date="2026-05-31">31</button>
+    <button class="ttui-dr-cal-day is-today" data-date="2026-06-15">15</button>
+    <button class="ttui-dr-cal-day is-in-range" data-date="2026-06-10">10</button>
+    <button class="ttui-dr-cal-day is-start" data-date="2026-06-01">1</button>
+    <button class="ttui-dr-cal-day is-end" data-date="2026-06-30">30</button>
+    <!-- ... 42 cells total, 6 rows × 7 columns ... -->
+</div>
+```
+
+**Class reference (chrome):**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-daterange-toggle` | The visible toggle button (combines with `.ttui-field`). |
+| `.ttui-daterange-label` | Label inside the toggle. Slightly heavier (500) than `.ttui-field-value`. |
+| `.ttui-daterange-popover` | The dropdown panel. Toggle visibility via `[hidden]`. |
+| `.ttui-dr-header` | All-caps "SELECT A DATE RANGE" header strip. |
+| `.ttui-dr-tabs` | 2-column tab switcher. |
+| `.ttui-dr-tab` | Each tab. `.is-active` shows an accent underline. |
+| `.ttui-dr-pane` | Each pane. Toggle `[hidden]` to switch. |
+| `.ttui-dr-preset-grid` | 2-column grid of preset buttons. |
+| `.ttui-dr-preset` | Each preset. `.is-active` highlights the matching range. |
+| `.ttui-dr-marker` | Small square indicator beside each preset; fills accent on `.is-active`. |
+| `.ttui-dr-inputs` | Date-input row in the Custom pane. |
+| `.ttui-dr-input-wrap` | Wrapper around each `<input type="date">` + leading icon. |
+| `.ttui-dr-to` | The "to" separator between the two dates. |
+| `.ttui-dr-footer` | Bottom row with Reset / Update buttons. |
+| `.ttui-dr-reset` | The Reset button. Hidden by default via `[hidden]`. |
+| `.ttui-dr-update` | The Update button. |
+
+**Class reference (calendar):**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-dr-calendar` | Container; consumer JS writes calendar HTML here. |
+| `.ttui-dr-cal-nav` | Top row of the calendar (prev / month label / next). |
+| `.ttui-dr-cal-arrow` | Prev / Next month arrow buttons. |
+| `.ttui-dr-cal-title` | "June 2026" month-year label. |
+| `.ttui-dr-cal-grid` | 7-column day grid. |
+| `.ttui-dr-cal-dayhead` | "Su / Mo / Tu / We / Th / Fr / Sa" labels. |
+| `.ttui-dr-cal-day` | Each day button. |
+| `.is-other` | Day belongs to the previous or next month (muted). |
+| `.is-today` | Today's date (outlined). |
+| `.is-in-range` | Day strictly between start and end (light accent bg). |
+| `.is-start` / `.is-end` | Range endpoints (filled accent). |
+
+**Consumer JS responsibilities:**
+
+- Open / close popover (toggle `[hidden]`, sync `aria-expanded` on the toggle).
+- Tab switching (toggle `.is-active` on tabs, `[hidden]` on panes).
+- Preset click → set draft start/end, mark active.
+- Typed date input → sync draft to calendar.
+- **Calendar rendering** — build the HTML for `.ttui-dr-cal-nav` + `.ttui-dr-cal-grid` based on the current month and draft range. The library does NOT render the calendar; it only styles it.
+- Range-pick logic on day click (1st click = start, 2nd = end, etc.).
+- Update / Reset button handlers.
+- Outside-click and Esc close.
+
+**Library ships only the visual chrome** because date math is locale-dependent and the form-binding lifecycle (submit, AJAX reload, URL update) is consumer-specific.
+
+**Gotchas:**
+
+- The toggle button MUST combine `.ttui-field` AND `.ttui-daterange-toggle`. Same dual-class pattern as searchable select.
+- Don't put the calendar markup in your view file — render it from JS so it reflects the current draft state. The library styles whatever HTML you render into `.ttui-dr-calendar`.
+- Reference implementation: `assets/admin.js::initDateRange()` in Affiliate Billing. Copy the rendering, range-pick, and state-management logic; the CSS is identical.
+
+### 5.16 Modal
+
+**Purpose:** Full-viewport overlay with backdrop + centered content panel. Two flavors: compact confirm modal and large content viewer.
+
+**Markup — compact confirm modal:**
+
+```html
+<div class="ttui-modal" id="my-modal" hidden>
+    <div class="ttui-modal-backdrop" data-ttui-modal-close></div>
+    <div class="ttui-modal-content">
+        <h2>Reverse this payment?</h2>
+        <p class="ttui-modal-info">Payment #123 · ฿9,000 · Gaurav Patel</p>
+        <p>All events in this payment will return to unpaid.</p>
+        <label for="reason"><strong>Reason (optional):</strong></label>
+        <textarea id="reason" rows="3" placeholder="e.g. Duplicate payment"></textarea>
+        <div class="ttui-modal-actions">
+            <button type="button" class="button" data-ttui-modal-close>Cancel</button>
+            <button type="button" class="button button-primary">Reverse payment</button>
+        </div>
+    </div>
+</div>
+```
+
+**Markup — large content viewer (AJAX body):**
+
+```html
+<div class="ttui-modal ttui-modal--lg" id="payment-modal" hidden>
+    <div class="ttui-modal-backdrop" data-ttui-modal-close></div>
+    <div class="ttui-modal-content" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+        <div class="ttui-modal-head">
+            <h2 id="payment-modal-title" class="ttui-modal-title">Payment</h2>
+            <button type="button" class="ttui-modal-close" data-ttui-modal-close aria-label="Close">
+                <span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+            </button>
+        </div>
+        <div class="ttui-modal-body" id="payment-modal-body">
+            <div class="ttui-modal-loading">
+                <span class="ttui-spinner" aria-hidden="true"></span> Loading…
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+**Class reference:**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-modal` | Outer fixed-position overlay. Required. Toggle visibility via `[hidden]`. |
+| `.ttui-modal--lg` | Modifier: widens content (720px), adds height cap with flex column layout, prepares for sticky header bar. Use for AJAX-loaded content viewers. |
+| `.ttui-modal-backdrop` | Semi-transparent backdrop. Mark with `data-ttui-modal-close` to close on click. |
+| `.ttui-modal-content` | Centered white panel. 480px max for default, 720px for `--lg`. |
+| `.ttui-modal-info` | Optional bold lead line for confirm modals (the "what does this confirm" summary). |
+| `.ttui-modal-actions` | Right-aligned action button row at the bottom of a compact modal. |
+| `.ttui-modal-head` | Sticky-ish header bar inside `--lg` (title + close-X). |
+| `.ttui-modal-title` | h2 inside the head bar. |
+| `.ttui-modal-close` | The close-X button inside the head bar. Mark with `data-ttui-modal-close`. |
+| `.ttui-modal-body` | Scrollable content area inside `--lg`. |
+| `.ttui-modal-loading` | Centered loading placeholder (use with `.ttui-spinner`). |
+| `body.ttui-modal-open` | Applied to `<body>` while any modal is open. Locks page scroll. |
+
+**Auto-installed JS behavior:**
+
+- Click on any element marked `data-ttui-modal-close` (or a descendant) inside a `.ttui-modal` → closes that modal (sets `hidden`, `style.display = "none"`).
+- Esc key → closes the topmost open modal.
+- The body scroll lock (`body.ttui-modal-open`) is synced automatically based on which modals are open.
+
+**Consumer JS responsibilities:**
+
+- **Opening** the modal: remove `hidden`, set `style.display = "block"` (back-compat with old code), then call `TTUI.refreshModalLock()` to apply the body scroll lock. The library does the rest.
+- **Restoring focus** after close: save `document.activeElement` before opening, restore in your own close callback if you need it (the library does not currently restore focus).
+- **Populating body content** for AJAX-driven modals.
+
+**Gotchas:**
+
+- ALWAYS mark close triggers with `data-ttui-modal-close` (the backdrop, the close-X, Cancel buttons). The library only listens for that attribute.
+- Don't rely solely on `hidden` — set `style.display = "block"` on open and `"none"` on close for compatibility with older browsers and to defeat any inline `display: none` from initial markup.
+- For modals that need focus trap or focus restore, layer that logic on top in consumer JS. The library handles dismiss + scroll lock only; focus management is consumer-owned (this is by design — keeps the library small and avoids stomping on plugin-specific focus needs).
+- Use `.ttui-modal--lg` whenever the body is AJAX-loaded or scrollable. The default compact modal has no max-height; long content will overflow.
+
+### 5.17 Empty state
 
 **Purpose:** Dashed-border "no results" panel shown in place of a table when filters yield zero rows.
 
@@ -956,6 +1291,26 @@ Common pre-migration class name patterns and their library equivalents. Adapt pr
 | `<plugin>-admin-version` | `ttui-pageheader-version` | Version pill |
 | `<plugin>-status-tabs` | `ttui-views` | Views container |
 | `<plugin>-tab` | `ttui-view` | Each tab |
+| `<plugin>-bulk-form` | `ttui-bulk-form` | Bulk-action form wrapper |
+| `<plugin>-bulk-bar` | `ttui-bulk-bar` | Bulk-action row |
+| `<plugin>-bulk-op` | `ttui-bulk-op` + `ttui-field` | Bulk select (compound) |
+| `<plugin>-bulk-count` | `ttui-bulk-count` | "N selected" counter |
+| `<plugin>-searchselect` | `ttui-searchselect` | Searchable select container |
+| `<plugin>-searchselect-toggle` | `ttui-searchselect-toggle` + `ttui-field` | Compound toggle button |
+| `<plugin>-searchselect-panel` | `ttui-searchselect-panel` | Dropdown panel |
+| `<plugin>-searchselect-input` | `ttui-searchselect-input` | Search input inside panel |
+| `<plugin>-searchselect-options` | `ttui-searchselect-options` | `<ul>` of options |
+| `<plugin>-searchselect-option` | `ttui-searchselect-option` | Each `<li>` option |
+| `<plugin>-daterange-toggle` | `ttui-daterange-toggle` + `ttui-field` | Date-range toggle button (compound) |
+| `<plugin>-daterange-popover` | `ttui-daterange-popover` | Date-range dropdown |
+| `<plugin>-dr-tab` / `-pane` / `-preset` / etc. | `ttui-dr-*` | All date-range internals |
+| `<plugin>-modal` | `ttui-modal` | Modal overlay |
+| `<plugin>-modal-backdrop` | `ttui-modal-backdrop` | Backdrop |
+| `<plugin>-modal-content` | `ttui-modal-content` | Centred panel |
+| `<plugin>-modal-head` / `-title` / `-close` / `-body` | `ttui-modal-head` / `-title` / `-close` / `-body` | Large-variant chrome |
+| `<plugin>-modal-info` / `-actions` / `-loading` | `ttui-modal-info` / `-actions` / `-loading` | Compact-variant chrome |
+| `data-<plugin>-close` (attribute) | `data-ttui-modal-close` | Close-trigger marker |
+| `body.<plugin>-modal-open` | `body.ttui-modal-open` | Body scroll lock |
 
 ### 6.7 Dual-class pattern explained
 
@@ -1033,6 +1388,7 @@ The library exposes a small global object `window.TTUI` and a PHP facade `TTUI` 
 | `TTUI.version` | string | Library version string. |
 | `TTUI.register( name, initFn )` | function | Register a component initializer for `data-ttui-<name>` elements. Currently unused by shipped components — reserved for future extensions. |
 | `TTUI.scan( root )` | function | Re-walks `root` (defaults to `document`) and instantiates any newly inserted `data-ttui-*` components. Also re-evaluates the floating table-scroll proxy. |
+| `TTUI.refreshModalLock()` | function | Sync `body.ttui-modal-open` against the current set of open `.ttui-modal` elements. Call after programmatically opening a modal so the body scroll lock applies immediately. |
 
 ### 7.3 Auto-installed behaviors
 
@@ -1049,6 +1405,12 @@ Global delegated click handler. Click on any `.ttui-actions-toggle` → toggles 
 Single shared `.ttui-table-scroll-proxy` element pinned to viewport bottom. On scroll/resize, library picks the first visible `.ttui-table-scroll` that (a) has horizontal overflow and (b) extends below viewport bottom, and aligns the proxy to it. Bidirectional scroll sync between proxy and source.
 
 **Required markup contract:** wrap the `<table>` in a `<div class="ttui-table-scroll">…</div>`. The library does the rest.
+
+#### Modal
+
+Global delegated click + Esc handler. Clicking any element marked `data-ttui-modal-close` (or a descendant) inside a `.ttui-modal` closes that modal. Esc closes the topmost open modal. Body scroll lock (`body.ttui-modal-open`) is synced automatically.
+
+**Required markup contract:** put `data-ttui-modal-close` on every element that should close the modal (backdrop, close-X, Cancel buttons). The library does not auto-close on backdrop click without this attribute.
 
 ### 7.4 When you DO need to call `TTUI.scan(root)`
 

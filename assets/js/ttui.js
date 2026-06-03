@@ -84,6 +84,7 @@
 		}
 		installActionsMenuGlobalHandlers();
 		installTableScrollProxy();
+		installModalGlobalHandlers();
 	}
 
 	/* ------------------------------------------------------------------
@@ -287,6 +288,88 @@
 		tableProxy.classList.add('is-visible');
 	}
 
+	/* ------------------------------------------------------------------
+	 * Modal — backdrop click / close button / Esc handling + body lock.
+	 *
+	 * Consumer markup pattern:
+	 *
+	 *   <div class="ttui-modal" id="my-modal" hidden>
+	 *     <div class="ttui-modal-backdrop" data-ttui-modal-close></div>
+	 *     <div class="ttui-modal-content">
+	 *       …
+	 *       <button data-ttui-modal-close>Close</button>
+	 *     </div>
+	 *   </div>
+	 *
+	 * Behaviour:
+	 *   - Any click on an element marked data-ttui-modal-close (or a
+	 *     descendant of one) inside a .ttui-modal closes that modal.
+	 *   - Esc closes the topmost open modal (last in DOM order).
+	 *   - While at least one .ttui-modal is open and not [hidden],
+	 *     <body> carries .ttui-modal-open so the page beneath stops
+	 *     scrolling.
+	 *
+	 * Consumer is responsible for OPENING (removing the [hidden]
+	 * attribute) and for restoring focus to the element that triggered
+	 * the open. The library handles the rest.
+	 * ------------------------------------------------------------------ */
+
+	function installModalGlobalHandlers() {
+		document.addEventListener('click', function (event) {
+			var closer = event.target.closest('[data-ttui-modal-close]');
+			if (!closer) {
+				return;
+			}
+			var modal = closer.closest('.ttui-modal');
+			if (!modal) {
+				return;
+			}
+			closeModal(modal);
+		});
+
+		document.addEventListener('keydown', function (event) {
+			if (event.key !== 'Escape') {
+				return;
+			}
+			var openModals = getOpenModals();
+			if (!openModals.length) {
+				return;
+			}
+			// Close the topmost (last in DOM order — typical stacking).
+			closeModal(openModals[openModals.length - 1]);
+		});
+	}
+
+	function getOpenModals() {
+		var all = document.querySelectorAll('.ttui-modal');
+		var open = [];
+		for (var i = 0; i < all.length; i++) {
+			if (!all[i].hidden && all[i].style.display !== 'none') {
+				open.push(all[i]);
+			}
+		}
+		return open;
+	}
+
+	function closeModal(modal) {
+		modal.hidden = true;
+		modal.style.display = 'none';
+		syncBodyModalLock();
+	}
+
+	function syncBodyModalLock() {
+		if (getOpenModals().length) {
+			document.body.classList.add('ttui-modal-open');
+		} else {
+			document.body.classList.remove('ttui-modal-open');
+		}
+	}
+
+	// Re-sync body lock after any external open: provide a public helper.
+	function refreshModalLock() {
+		syncBodyModalLock();
+	}
+
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', onReady);
 	} else {
@@ -296,7 +379,7 @@
 	}
 
 	window.TTUI = {
-		version: '0.8.0',
+		version: '0.9.0',
 		register: register,
 
 		/**
@@ -316,6 +399,15 @@
 			// so the proxy needs to re-pick its active target after the
 			// new markup has settled.
 			scheduleTableProxyUpdate();
+		},
+
+		/**
+		 * Sync the body.ttui-modal-open scroll-lock class against the
+		 * current set of open .ttui-modal elements. Call after opening
+		 * a modal programmatically.
+		 */
+		refreshModalLock: function () {
+			refreshModalLock();
 		},
 	};
 })(window, document);

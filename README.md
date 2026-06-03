@@ -140,7 +140,7 @@ if ( ! class_exists( 'TTUI' ) || ! TTUI::is_at_least( '0.1.0' ) ) {
 }
 ```
 
-## Components shipped in v0.8.0
+## Components shipped in v0.9.0
 
 | Component | Selectors | Notes |
 |---|---|---|
@@ -158,6 +158,10 @@ if ( ! class_exists( 'TTUI' ) || ! TTUI::is_at_least( '0.1.0' ) ) {
 | Actions menu | `.ttui-actions`, `.ttui-actions-toggle`, `.ttui-kebab`, `.ttui-actions-menu` (+ `.ttui-actions-menu-item--danger`, `.ttui-actions-menu-divider`) | Kebab dropdown for row actions. JS is global: click-to-toggle, click-outside / Esc to close. No per-element init — AJAX-inserted markup works automatically. |
 | Pagination | `.ttui-pagination`, `.ttui-page-btn` (+ `.is-active`, `:disabled`), `.ttui-page-gap` | Numbered pill pagination, centered, wraps |
 | Empty state | `.ttui-empty-state` (+ `h2`, `p`, `.dashicons`) | Dashed-border "no results" panel |
+| Bulk actions bar | `.ttui-bulk-form`, `.ttui-bulk-bar`, `.ttui-bulk-op`, `.ttui-bulk-amount`, `.ttui-bulk-count`, `.ttui-bulk-shortcuts` | Row between filter bar and data table: bulk-action select + search + spinner + count |
+| Searchable single-select | `.ttui-searchselect` (+ `-toggle`, `-panel`, `-search`, `-input`, `-options`, `-option` + `.is-selected`, `[hidden]`) | Replaces a native `<select>` for long lists. Consumer JS owns open/close + AJAX option refresh; library ships only the chrome |
+| Date range picker | `.ttui-daterange-toggle`, `.ttui-daterange-label`, `.ttui-daterange-popover`, `.ttui-dr-*` (header, tabs, presets, custom pane, month calendar, footer) | WC-Analytics-style popover with Presets / Custom tabs. Calendar markup is rendered by consumer JS into `.ttui-dr-calendar` |
+| Modal | `.ttui-modal` (+ `.ttui-modal--lg`), `.ttui-modal-backdrop`, `.ttui-modal-content`, `.ttui-modal-info`, `.ttui-modal-actions`, `.ttui-modal-head`, `.ttui-modal-title`, `.ttui-modal-close`, `.ttui-modal-body`, `.ttui-modal-loading`, `body.ttui-modal-open` | Two variants: compact confirm modal and large content viewer. JS auto-installs backdrop click / Esc close + body scroll lock |
 
 ### Page header — markup contract
 

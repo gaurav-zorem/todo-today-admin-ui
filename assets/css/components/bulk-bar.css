@@ -1,0 +1,75 @@
+/* bulk-bar.css — bulk-action row that sits between the filter bar and
+ * the data table.
+ *
+ * Layout: [Bulk action select] [Search input] [Loading spinner] [N selected]
+ *
+ * The bulk-op select reuses .ttui-field (44px) at a fixed 220px width so
+ * it visually balances the search input (260px) next to it.
+ *
+ *   <form class="ttui-bulk-form" method="post">
+ *     <div class="ttui-bulk-bar">
+ *       <select name="bulk_op" class="ttui-bulk-op ttui-field" disabled>
+ *         <option value="">Bulk Actions</option>
+ *         <option value="…">…</option>
+ *       </select>
+ *       <div class="ttui-search-field ttui-bulk-search">…</div>
+ *       <span class="ttui-filter-loading" hidden>
+ *         <span class="ttui-spinner"></span> Updating…
+ *       </span>
+ *       <span class="ttui-bulk-count" aria-live="polite">0 selected</span>
+ *     </div>
+ *
+ *     <!-- Data table follows -->
+ *   </form>
+ *
+ * The optional .ttui-bulk-amount modifier turns a .ttui-field into a
+ * narrow tabular-numeric input for entering bulk values (e.g. a price
+ * override applied to every selected row).
+ */
+
+.ttui-scope .ttui-bulk-form {
+	margin-top: 14px;
+}
+
+.ttui-scope .ttui-bulk-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+	flex-wrap: wrap;
+}
+
+/* The bulk action selector. Reuses .ttui-field for height/border/colors;
+   this rule only sizes it to 220px so the row pairs neatly with the
+   260px-wide .ttui-bulk-search. */
+.ttui-scope .ttui-bulk-op.ttui-field {
+	width: 220px;
+	height: 44px;
+}
+
+/* Optional numeric input — narrower, right-aligned, tabular nums so
+   currency values line up. Used by bulk operations that prompt for a
+   value (e.g. set price override). */
+.ttui-scope .ttui-bulk-amount.ttui-field {
+	width: 140px;
+	height: 44px;
+	cursor: text;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Optional cluster for inline icon shortcuts to the right of the
+   selector (rare; use sparingly). */
+.ttui-scope .ttui-bulk-shortcuts {
+	display: inline-flex;
+	gap: 6px;
+	margin-left: 4px;
+}
+
+/* Selected-count counter on the far right. `margin-left: auto` pushes
+   it to the end of the flex row. */
+.ttui-scope .ttui-bulk-count {
+	margin-left: auto;
+	color: var(--ttui-text-soft);
+	font-size: var(--ttui-font-size-sm);
+}

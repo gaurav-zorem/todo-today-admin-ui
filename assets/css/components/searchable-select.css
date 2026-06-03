@@ -1,0 +1,149 @@
+/* searchable-select.css — single-select dropdown with a search input.
+ *
+ * Replaces a native <select> for lists too long to scroll comfortably.
+ * Toggle button reuses .ttui-field (44px) so it lines up with sibling
+ * filters. Panel hangs below the toggle with a search input + scrollable
+ * options list.
+ *
+ *   <div class="ttui-searchselect" data-name="location_id">
+ *     <input type="hidden" name="location_id" value="0">
+ *     <button type="button" class="ttui-field ttui-searchselect-toggle"
+ *             aria-haspopup="listbox" aria-expanded="false">
+ *       <span class="ttui-field-value ttui-searchselect-label">All Locations</span>
+ *       <span class="dashicons dashicons-arrow-down-alt2 ttui-field-icon" aria-hidden="true"></span>
+ *     </button>
+ *     <div class="ttui-searchselect-panel" hidden>
+ *       <div class="ttui-searchselect-search">
+ *         <span class="dashicons dashicons-search" aria-hidden="true"></span>
+ *         <input type="text" class="ttui-searchselect-input" placeholder="Search locations">
+ *       </div>
+ *       <ul class="ttui-searchselect-options" role="listbox">
+ *         <li role="option" class="ttui-searchselect-option is-selected" data-value="0">All Locations</li>
+ *         <li role="option" class="ttui-searchselect-option" data-value="1">Koh Phangan (5)</li>
+ *         …
+ *       </ul>
+ *     </div>
+ *   </div>
+ *
+ * Consumer JS is responsible for:
+ *   - Opening / closing the panel (toggle the [hidden] attribute on
+ *     .ttui-searchselect-panel + sync aria-expanded on the toggle).
+ *   - Filtering options as the user types (set [hidden] on options
+ *     whose textContent doesn't match the query).
+ *   - Click on an option → update hidden input, label, is-selected
+ *     class on the new vs old selection, then close the panel.
+ *   - Outside-click and Esc close.
+ *
+ * The library does NOT auto-init this component because the AJAX
+ * refresh of the options list (when other filters change) is plugin-
+ * specific and needs to happen in lock-step with the consumer's data
+ * pipeline.
+ */
+
+.ttui-scope .ttui-searchselect {
+	position: relative;
+	width: 100%;
+}
+
+.ttui-scope .ttui-searchselect-toggle {
+	width: 100%;
+	cursor: pointer;
+}
+
+.ttui-scope .ttui-searchselect-panel {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	z-index: 100;
+	background: #fff;
+	border: 1px solid #d0d5dd;
+	border-radius: var(--ttui-radius);
+	box-shadow: var(--ttui-shadow-lg);
+	overflow: hidden;
+	min-width: 240px;
+}
+
+.ttui-scope .ttui-searchselect-panel[hidden] {
+	display: none;
+}
+
+/* Search input row at the top of the panel. The icon is absolutely
+   positioned over the input so the input gets a left padding. */
+.ttui-scope .ttui-searchselect-search {
+	position: relative;
+	padding: 10px 12px;
+	border-bottom: 1px solid #eef0f2;
+	background: #fff;
+}
+
+.ttui-scope .ttui-searchselect-search .dashicons {
+	position: absolute;
+	left: 22px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--ttui-text-placeholder);
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	pointer-events: none;
+}
+
+.ttui-scope .ttui-searchselect-input {
+	width: 100%;
+	height: 34px;
+	border: 1px solid #d0d5dd;
+	border-radius: 6px;
+	padding: 0 10px 0 32px;
+	font-size: var(--ttui-font-size-sm);
+	box-sizing: border-box;
+	outline: none;
+	transition: border-color var(--ttui-transition),
+	            box-shadow var(--ttui-transition);
+}
+
+.ttui-scope .ttui-searchselect-input:focus {
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+/* Scrollable options list. Capped at 280px so very long lists don't
+   blow out the page; consumer can wheel-scroll inside. */
+.ttui-scope .ttui-searchselect-options {
+	list-style: none;
+	margin: 0;
+	padding: 4px 0;
+	max-height: 280px;
+	overflow-y: auto;
+}
+
+.ttui-scope .ttui-searchselect-option {
+	padding: 8px 14px;
+	font-size: var(--ttui-font-size-sm);
+	color: var(--ttui-text);
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ttui-scope .ttui-searchselect-option:hover {
+	background: #f0f7ff;
+}
+
+/* Currently-selected option. Solid accent fill so it reads against
+   the white panel. */
+.ttui-scope .ttui-searchselect-option.is-selected {
+	background: var(--ttui-accent);
+	color: #fff;
+}
+
+.ttui-scope .ttui-searchselect-option.is-selected:hover {
+	filter: brightness(1.05);
+}
+
+/* Options hidden by the search filter — JS sets the [hidden] attribute
+   on non-matching options. */
+.ttui-scope .ttui-searchselect-option[hidden] {
+	display: none;
+}

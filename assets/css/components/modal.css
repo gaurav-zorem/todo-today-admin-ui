@@ -1,0 +1,185 @@
+/* modal.css — full-viewport overlay with backdrop + centred content panel.
+ *
+ * Two flavours of consumer markup are supported:
+ *
+ * (a) Compact "confirm" modal (no header bar, simple body + actions):
+ *     <div class="ttui-modal" id="my-modal" hidden>
+ *       <div class="ttui-modal-backdrop" data-ttui-modal-close></div>
+ *       <div class="ttui-modal-content">
+ *         <h2>Reverse this payment?</h2>
+ *         <p class="ttui-modal-info">…</p>
+ *         <textarea …></textarea>
+ *         <div class="ttui-modal-actions">
+ *           <button class="ttui-btn ttui-btn--outline" data-ttui-modal-close>Cancel</button>
+ *           <button class="ttui-btn ttui-btn--primary">Confirm</button>
+ *         </div>
+ *       </div>
+ *     </div>
+ *
+ * (b) Content viewer with sticky header bar (a la a panel/drawer):
+ *     <div class="ttui-modal ttui-modal--lg" id="my-modal" hidden>
+ *       <div class="ttui-modal-backdrop" data-ttui-modal-close></div>
+ *       <div class="ttui-modal-content">
+ *         <div class="ttui-modal-head">
+ *           <h2 class="ttui-modal-title">Payment #123</h2>
+ *           <button class="ttui-modal-close" data-ttui-modal-close aria-label="Close">
+ *             <span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+ *           </button>
+ *         </div>
+ *         <div class="ttui-modal-body">…AJAX content…</div>
+ *       </div>
+ *     </div>
+ *
+ * Library JS auto-installs delegated handlers:
+ *   - Click on any element marked data-ttui-modal-close (typically the
+ *     backdrop or the close button) → hides the modal.
+ *   - Esc key while a modal is open → hides the topmost open modal.
+ *   - Adds .ttui-modal-open to <body> while any modal is open so the page
+ *     beneath stops scrolling.
+ *
+ * Consumer JS is responsible for OPENING the modal (toggle `hidden`
+ * attribute) and for populating the body content. The library handles
+ * close + body scroll lock + Esc.
+ */
+
+/* The modal lives outside .ttui-scope rules because the overlay must
+   work even if the trigger that opened it lives inside .ttui-scope but
+   the modal itself was rendered as a sibling of <body>. We still scope
+   under .ttui-scope where possible to keep the cascade predictable. */
+
+.ttui-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+}
+
+.ttui-modal[hidden] {
+	display: none;
+}
+
+.ttui-modal-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.5);
+	cursor: pointer;
+}
+
+/* Default content panel — compact, centred near top of viewport. */
+.ttui-modal-content {
+	position: relative;
+	margin: 80px auto 0;
+	max-width: 480px;
+	background: #fff;
+	border-radius: 6px;
+	padding: 20px 24px 16px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+	font-family: var(--ttui-font);
+	color: var(--ttui-text);
+}
+
+.ttui-modal-content h2 {
+	margin: 0 0 8px;
+	font-size: 1.2em;
+}
+
+/* Bold lead line inside a compact modal (the "what does this confirm"
+   summary). Optional. */
+.ttui-modal-content .ttui-modal-info {
+	margin: 0 0 8px;
+	font-weight: 600;
+}
+
+.ttui-modal-content textarea {
+	width: 100%;
+	margin: 4px 0 14px;
+	box-sizing: border-box;
+}
+
+/* Right-aligned footer for action buttons. */
+.ttui-modal-actions {
+	text-align: right;
+}
+
+.ttui-modal-actions .button,
+.ttui-modal-actions .ttui-btn {
+	margin-left: 8px;
+}
+
+/* ─── Large content viewer variant ──────────────────────────────────── */
+
+/* Wider content panel + max-height column with scrollable body. Use when
+   the modal hosts AJAX-loaded content longer than a confirm prompt. */
+.ttui-modal--lg .ttui-modal-content {
+	max-width: 720px;
+	margin: 60px auto 40px;
+	padding: 0;
+	max-height: calc(100vh - 100px);
+	display: flex;
+	flex-direction: column;
+}
+
+/* Sticky-ish header bar inside the large variant. */
+.ttui-modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 20px;
+	border-bottom: 1px solid #eef0f2;
+	background: #fff;
+	border-radius: 6px 6px 0 0;
+}
+
+.ttui-modal-title {
+	margin: 0;
+	font-size: 1.05em;
+	font-weight: 600;
+}
+
+.ttui-modal-close {
+	background: transparent;
+	border: 0;
+	padding: 4px;
+	cursor: pointer;
+	color: var(--ttui-text-soft);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 4px;
+	transition: background var(--ttui-transition),
+	            color var(--ttui-transition);
+}
+
+.ttui-modal-close:hover {
+	background: #f2f4f7;
+	color: var(--ttui-text);
+}
+
+.ttui-modal-close .dashicons {
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+}
+
+/* Scrollable body for the large variant. */
+.ttui-modal-body {
+	padding: 20px;
+	overflow-y: auto;
+	flex: 1 1 auto;
+}
+
+/* Centered loading placeholder for AJAX-bodied modals. */
+.ttui-modal-loading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 40px;
+	color: var(--ttui-text-muted);
+	font-size: var(--ttui-font-size);
+}
+
+/* Body scroll lock — JS adds this class to <body> while any modal is open. */
+body.ttui-modal-open {
+	overflow: hidden;
+}

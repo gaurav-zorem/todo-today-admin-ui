@@ -17,6 +17,9 @@
 @import url("components/page-header.css");
 @import url("components/views.css");
 @import url("components/filter-bar.css");
+@import url("components/date-range.css");
+@import url("components/searchable-select.css");
+@import url("components/bulk-bar.css");
 @import url("components/card.css");
 @import url("components/data-table.css");
 @import url("components/badge.css");
@@ -24,3 +27,4 @@
 @import url("components/actions-menu.css");
 @import url("components/pagination.css");
 @import url("components/empty-state.css");
+@import url("components/modal.css");

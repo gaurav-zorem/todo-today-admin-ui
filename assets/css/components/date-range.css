@@ -1,0 +1,403 @@
+/* date-range.css — WooCommerce-Analytics-style date range popover.
+ *
+ * Two-tab popover hanging below a .ttui-field toggle button:
+ *   - Presets pane:  2-column grid of common ranges (Today, Last 7 days, …)
+ *   - Custom pane:   start/end date inputs + a month calendar with
+ *                    range-pick interaction
+ *
+ *   <div class="ttui-filter ttui-filter-daterange">
+ *     <button type="button" class="ttui-field ttui-daterange-toggle"
+ *             aria-haspopup="true" aria-expanded="false">
+ *       <span class="ttui-field-value ttui-daterange-label">Jan 1, 2026 – Jun 30, 2026</span>
+ *       <span class="dashicons dashicons-calendar-alt ttui-field-icon" aria-hidden="true"></span>
+ *     </button>
+ *
+ *     <div class="ttui-daterange-popover" hidden>
+ *       <div class="ttui-dr-header">SELECT A DATE RANGE</div>
+ *
+ *       <div class="ttui-dr-tabs" role="tablist">
+ *         <button type="button" class="ttui-dr-tab is-active" data-tab="presets" role="tab">Presets</button>
+ *         <button type="button" class="ttui-dr-tab" data-tab="custom" role="tab">Custom</button>
+ *       </div>
+ *
+ *       <div class="ttui-dr-pane ttui-dr-pane-presets" data-pane="presets">
+ *         <div class="ttui-dr-preset-grid">
+ *           <button type="button" class="ttui-dr-preset" data-preset="today"
+ *                   data-start="…" data-end="…">
+ *             <span class="ttui-dr-marker" aria-hidden="true"></span>
+ *             <span class="ttui-dr-preset-label">Today</span>
+ *           </button>
+ *           … more presets …
+ *         </div>
+ *       </div>
+ *
+ *       <div class="ttui-dr-pane ttui-dr-pane-custom" data-pane="custom" hidden>
+ *         <div class="ttui-dr-inputs">
+ *           <div class="ttui-dr-input-wrap">
+ *             <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
+ *             <input type="date" id="dr-start-input" placeholder="mm/dd/yyyy">
+ *           </div>
+ *           <span class="ttui-dr-to">to</span>
+ *           <div class="ttui-dr-input-wrap">
+ *             <span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
+ *             <input type="date" id="dr-end-input" placeholder="mm/dd/yyyy">
+ *           </div>
+ *         </div>
+ *         <div class="ttui-dr-calendar" id="dr-calendar">
+ *           <!-- Consumer JS renders the calendar here. -->
+ *         </div>
+ *       </div>
+ *
+ *       <div class="ttui-dr-footer">
+ *         <button type="button" class="ttui-dr-reset button" hidden>Reset</button>
+ *         <button type="button" class="button button-primary ttui-dr-update">Update</button>
+ *       </div>
+ *     </div>
+ *   </div>
+ *
+ * Calendar markup (rendered by consumer JS into .ttui-dr-calendar):
+ *
+ *   <div class="ttui-dr-cal-nav">
+ *     <button class="ttui-dr-cal-arrow" data-nav="prev">←</button>
+ *     <span class="ttui-dr-cal-title">June 2026</span>
+ *     <button class="ttui-dr-cal-arrow" data-nav="next">→</button>
+ *   </div>
+ *   <div class="ttui-dr-cal-grid">
+ *     <div class="ttui-dr-cal-dayhead">Su</div> … <div class="ttui-dr-cal-dayhead">Sa</div>
+ *     <button class="ttui-dr-cal-day is-other" data-date="…">29</button>
+ *     <button class="ttui-dr-cal-day is-today" data-date="…">1</button>
+ *     <button class="ttui-dr-cal-day is-in-range" data-date="…">15</button>
+ *     <button class="ttui-dr-cal-day is-start" data-date="…">10</button>
+ *     <button class="ttui-dr-cal-day is-end" data-date="…">20</button>
+ *     …
+ *   </div>
+ *
+ * Consumer JS owns:
+ *   - Open / close of the popover (toggle [hidden] on .ttui-daterange-popover)
+ *   - Tab switching (toggle .is-active on tabs, [hidden] on panes)
+ *   - Preset click → set draft start/end
+ *   - Typed date input change → sync draft
+ *   - Calendar rendering + month nav + range-pick logic
+ *   - Update / Reset button handlers
+ *   - Outside-click and Esc close
+ *
+ * The library ships only the visual chrome — date math is locale-
+ * dependent and stays in the consumer.
+ */
+
+/* Popover wrapper hanging below the toggle button. */
+.ttui-scope .ttui-daterange-popover {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	z-index: 100;
+	width: 320px;
+	background: #fff;
+	border: 1px solid var(--ttui-border-field);
+	border-radius: 4px;
+	box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+	overflow: hidden;
+}
+
+.ttui-scope .ttui-daterange-popover[hidden] {
+	display: none;
+}
+
+/* The toggle button's icon sits on the right when paired with a label. */
+.ttui-scope .ttui-daterange-toggle .ttui-field-icon {
+	margin-left: auto;
+}
+
+/* Toggle button label — slightly heavier than the default field value. */
+.ttui-scope .ttui-daterange-label {
+	font-weight: 500;
+}
+
+/* Header strip — "SELECT A DATE RANGE" all-caps label. */
+.ttui-scope .ttui-dr-header {
+	padding: 14px 16px 12px;
+	text-align: center;
+	font-size: var(--ttui-font-size-xs);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	color: #475467;
+	border-bottom: 1px solid #eef0f2;
+}
+
+/* Two-tab switcher (Presets / Custom). */
+.ttui-scope .ttui-dr-tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	border-bottom: 1px solid #eef0f2;
+	background: #fff;
+}
+
+.ttui-scope .ttui-dr-tab {
+	background: transparent;
+	border: 0;
+	padding: 14px 0;
+	font: inherit;
+	color: #475467;
+	cursor: pointer;
+	position: relative;
+}
+
+.ttui-scope .ttui-dr-tab:hover {
+	color: var(--ttui-text);
+}
+
+.ttui-scope .ttui-dr-tab.is-active {
+	color: var(--ttui-accent);
+	font-weight: 600;
+}
+
+/* Underline indicator on the active tab. */
+.ttui-scope .ttui-dr-tab.is-active::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: 2px;
+	background: var(--ttui-accent);
+}
+
+/* Each pane (Presets / Custom). */
+.ttui-scope .ttui-dr-pane {
+	background: #f7f8fa;
+}
+
+.ttui-scope .ttui-dr-pane[hidden] {
+	display: none;
+}
+
+/* ─── Presets pane ─────────────────────────────────────────────────── */
+
+/* 2-column grid of preset buttons, each a row in the gray panel. The
+   1px gap shows through as a divider between cells. */
+.ttui-scope .ttui-dr-preset-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1px;
+	background: #eef0f2;
+	border-bottom: 1px solid #eef0f2;
+}
+
+.ttui-scope .ttui-dr-preset {
+	background: #fff;
+	border: 0;
+	padding: 14px 16px;
+	font: inherit;
+	font-size: var(--ttui-font-size-sm);
+	color: var(--ttui-text);
+	text-align: left;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+}
+
+.ttui-scope .ttui-dr-preset:hover {
+	background: #f7f8fa;
+}
+
+.ttui-scope .ttui-dr-preset.is-active {
+	background: #fff;
+	font-weight: 600;
+}
+
+/* Small square marker shown beside each preset; fills with the accent
+   color on the active preset. */
+.ttui-scope .ttui-dr-marker {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 1px;
+	background: transparent;
+	flex-shrink: 0;
+}
+
+.ttui-scope .ttui-dr-preset.is-active .ttui-dr-marker {
+	background: var(--ttui-accent);
+}
+
+/* ─── Custom pane ──────────────────────────────────────────────────── */
+
+.ttui-scope .ttui-dr-pane-custom {
+	padding: 14px 16px;
+}
+
+.ttui-scope .ttui-dr-inputs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+/* Wrapper around each <input type="date"> + leading icon. */
+.ttui-scope .ttui-dr-input-wrap {
+	position: relative;
+	flex: 1;
+}
+
+.ttui-scope .ttui-dr-input-wrap .dashicons {
+	position: absolute;
+	left: 10px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--ttui-text-placeholder);
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	pointer-events: none;
+}
+
+.ttui-scope .ttui-dr-input-wrap input[type="date"] {
+	width: 100%;
+	height: 36px;
+	padding: 0 8px 0 30px;
+	border: 1px solid #d0d5dd;
+	border-radius: 4px;
+	background: #fff;
+	font-size: var(--ttui-font-size-sm);
+	box-sizing: border-box;
+}
+
+/* The literal "to" separator between the two date inputs. */
+.ttui-scope .ttui-dr-to {
+	font-size: var(--ttui-font-size-sm);
+	color: #475467;
+	flex-shrink: 0;
+}
+
+/* ─── Month calendar inside the Custom pane ────────────────────────── */
+
+.ttui-scope .ttui-dr-calendar {
+	background: #f7f8fa;
+}
+
+.ttui-scope .ttui-dr-cal-nav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 4px 0 12px;
+}
+
+.ttui-scope .ttui-dr-cal-title {
+	font-size: var(--ttui-font-size);
+	font-weight: 600;
+	color: var(--ttui-text);
+}
+
+.ttui-scope .ttui-dr-cal-arrow {
+	width: 32px;
+	height: 32px;
+	border-radius: 4px;
+	border: 1px solid #d0d5dd;
+	background: #fff;
+	cursor: pointer;
+	font-size: var(--ttui-font-size);
+	color: #475467;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ttui-scope .ttui-dr-cal-arrow:hover {
+	border-color: var(--ttui-text-placeholder);
+	color: var(--ttui-text);
+}
+
+.ttui-scope .ttui-dr-cal-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+}
+
+.ttui-scope .ttui-dr-cal-dayhead {
+	text-align: center;
+	font-size: var(--ttui-font-size-xs);
+	color: var(--ttui-text-placeholder);
+	padding: 4px 0;
+	font-weight: 600;
+}
+
+.ttui-scope .ttui-dr-cal-day {
+	background: transparent;
+	border: 0;
+	height: 32px;
+	border-radius: 4px;
+	font: inherit;
+	font-size: var(--ttui-font-size-sm);
+	color: var(--ttui-text);
+	cursor: pointer;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ttui-scope .ttui-dr-cal-day:hover {
+	background: #e4e7eb;
+}
+
+/* Day from an adjacent month (e.g. last few days of May shown in the
+   June grid). Muted so the user knows they're filler. */
+.ttui-scope .ttui-dr-cal-day.is-other {
+	color: #d0d5dd;
+}
+
+/* Today's date — outlined, not filled. */
+.ttui-scope .ttui-dr-cal-day.is-today {
+	box-shadow: inset 0 0 0 1px #d0d5dd;
+}
+
+/* Days strictly between the selected start and end. */
+.ttui-scope .ttui-dr-cal-day.is-in-range {
+	background: #e6f0fb;
+	border-radius: 0;
+	color: var(--ttui-text);
+}
+
+/* Start and end days — filled accent. */
+.ttui-scope .ttui-dr-cal-day.is-start,
+.ttui-scope .ttui-dr-cal-day.is-end {
+	background: var(--ttui-accent);
+	color: #fff;
+	border-radius: 4px;
+	font-weight: 600;
+}
+
+/* ─── Footer with Reset + Update ───────────────────────────────────── */
+
+.ttui-scope .ttui-dr-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 12px 16px;
+	background: #fff;
+	border-top: 1px solid #eef0f2;
+}
+
+.ttui-scope .ttui-dr-reset {
+	background: #fff;
+	border: 1px solid #d0d5dd;
+	color: var(--ttui-text);
+	height: 36px;
+	padding: 0 16px;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.ttui-scope .ttui-dr-reset[hidden] {
+	display: none;
+}
+
+.ttui-scope .ttui-dr-update {
+	height: 36px;
+	border-radius: 4px;
+	padding: 0 28px;
+	margin-left: auto;
+}
