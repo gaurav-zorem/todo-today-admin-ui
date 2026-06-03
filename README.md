@@ -140,7 +140,7 @@ if ( ! class_exists( 'TTUI' ) || ! TTUI::is_at_least( '0.1.0' ) ) {
 }
 ```
 
-## Components shipped in v0.9.0
+## Components shipped in v0.10.0
 
 | Component | Selectors | Notes |
 |---|---|---|
@@ -162,6 +162,9 @@ if ( ! class_exists( 'TTUI' ) || ! TTUI::is_at_least( '0.1.0' ) ) {
 | Searchable single-select | `.ttui-searchselect` (+ `-toggle`, `-panel`, `-search`, `-input`, `-options`, `-option` + `.is-selected`, `[hidden]`) | Replaces a native `<select>` for long lists. Consumer JS owns open/close + AJAX option refresh; library ships only the chrome |
 | Date range picker | `.ttui-daterange-toggle`, `.ttui-daterange-label`, `.ttui-daterange-popover`, `.ttui-dr-*` (header, tabs, presets, custom pane, month calendar, footer) | WC-Analytics-style popover with Presets / Custom tabs. Calendar markup is rendered by consumer JS into `.ttui-dr-calendar` |
 | Modal | `.ttui-modal` (+ `.ttui-modal--lg`), `.ttui-modal-backdrop`, `.ttui-modal-content`, `.ttui-modal-info`, `.ttui-modal-actions`, `.ttui-modal-head`, `.ttui-modal-title`, `.ttui-modal-close`, `.ttui-modal-body`, `.ttui-modal-loading`, `body.ttui-modal-open` | Two variants: compact confirm modal and large content viewer. JS auto-installs backdrop click / Esc close + body scroll lock |
+| Settings layout | `.ttui-settings-layout`, `.ttui-settings-sidebar`, `.ttui-settings-nav`, `.ttui-settings-nav-link` (+ `.is-active`), `.ttui-settings-content`, `.ttui-settings-section-header`, `.ttui-settings-card-footer`, `.ttui-settings-panel` (+ `.is-active`) | Plugin settings-page skeleton. Optional 240px left sidebar with dark-active nav tabs, then content column. Layout flattens to a stack at ≤900px |
+| Form row | `.ttui-form-row` (+ `--stacked`), `.ttui-form-label`, `.ttui-form-control`, `.ttui-form-hint` (+ `--error`) | Labeled field pattern: 200px label column \| flex input column \| hint under input. Auto-dividers between sibling rows. Stacks at ≤700px |
+| Input | `.ttui-input` (+ `.is-invalid`, `--xs/sm/md/lg`), `.ttui-textarea`, `.ttui-select-native` | Standardized text input / textarea / native select. 40px tall, accent focus ring. Width modifiers cap them for short fields |
 
 ### Page header — markup contract
 

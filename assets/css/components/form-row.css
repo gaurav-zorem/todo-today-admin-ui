@@ -1,0 +1,100 @@
+/* form-row.css — labeled form field with optional hint.
+ *
+ * Each settings field follows the same horizontal pattern:
+ *   [ Label  ] [ Input ]
+ *               Hint text
+ *
+ *   <div class="ttui-form-row">
+ *     <label class="ttui-form-label" for="api-token">API Token</label>
+ *     <div class="ttui-form-control">
+ *       <input id="api-token" type="password" class="ttui-input">
+ *       <p class="ttui-form-hint">Used for authenticating server-to-server requests.</p>
+ *     </div>
+ *   </div>
+ *
+ * For wider controls (textarea, image picker) the input still sits in
+ * .ttui-form-control. The label column is fixed at 200px so a column of
+ * stacked rows reads as a tidy grid.
+ *
+ * Place inside a .ttui-card to get the card frame + dividers between rows:
+ *
+ *   <section class="ttui-card">
+ *     <div class="ttui-form-row">…</div>
+ *     <div class="ttui-form-row">…</div>
+ *     <footer class="ttui-settings-card-footer">…Save…</footer>
+ *   </section>
+ *
+ * Rows automatically grow dividers between siblings (border-top), so the
+ * first row doesn't need a top border and adjacent rows share one.
+ */
+
+.ttui-scope .ttui-form-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	padding: 18px 20px;
+}
+
+/* Divider between adjacent rows inside a card. First row gets no
+ * border so the card's top edge stays clean. */
+.ttui-scope .ttui-form-row + .ttui-form-row {
+	border-top: 1px solid #eef0f2;
+}
+
+/* Label column — fixed width so a column of rows aligns. Top-aligned so
+ * a multi-line description in the right column doesn't pull the label
+ * down. */
+.ttui-scope .ttui-form-label {
+	flex: 0 0 200px;
+	padding-top: 10px; /* visually centers against a single-line input */
+	font-size: var(--ttui-font-size);
+	font-weight: 600;
+	color: var(--ttui-text-strong);
+	line-height: 1.4;
+}
+
+/* Control column — input + optional hint. Grows to fill remaining width. */
+.ttui-scope .ttui-form-control {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* Hint text below the input. */
+.ttui-scope .ttui-form-hint {
+	margin: 0;
+	font-size: var(--ttui-font-size-sm);
+	color: var(--ttui-text-muted);
+	line-height: 1.5;
+}
+
+/* Inline error message variant of hint — same layout slot, red text. */
+.ttui-scope .ttui-form-hint--error {
+	color: #b42318;
+}
+
+/* Stacked layout — when a field needs the label to sit above the control
+ * (e.g. for very wide controls like an editor). Opt in with a modifier. */
+.ttui-scope .ttui-form-row--stacked {
+	flex-direction: column;
+	gap: 8px;
+}
+
+.ttui-scope .ttui-form-row--stacked .ttui-form-label {
+	flex: 0 0 auto;
+	padding-top: 0;
+}
+
+@media (max-width: 700px) {
+	.ttui-scope .ttui-form-row {
+		flex-direction: column;
+		gap: 8px;
+		padding: 14px 16px;
+	}
+	.ttui-scope .ttui-form-label {
+		flex: 0 0 auto;
+		padding-top: 0;
+	}
+}

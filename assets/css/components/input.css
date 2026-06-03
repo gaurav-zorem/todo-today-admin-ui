@@ -1,0 +1,171 @@
+/* input.css — text input / textarea / native-select primitives.
+ *
+ * These are general-purpose form controls intended for settings pages
+ * and modals. Distinct from .ttui-field (the 44px filter-bar pill) —
+ * .ttui-input is 40px, no shadow, no fixed width, suited to a labeled
+ * form row.
+ *
+ *   <input type="text"     class="ttui-input"    placeholder="…">
+ *   <input type="password" class="ttui-input"    placeholder="…">
+ *   <textarea              class="ttui-textarea" placeholder="…"></textarea>
+ *   <select                class="ttui-select-native">…</select>
+ *
+ * Each control:
+ *   - 40px tall (textarea grows)
+ *   - white background, 1px border
+ *   - rounded corners (--ttui-radius)
+ *   - accent focus ring
+ *   - disabled state via native :disabled
+ *
+ * Use .ttui-select-native (not .ttui-select) for native HTML <select>
+ * so the name doesn't collide with future .ttui-select-* searchable-
+ * select primitives.
+ */
+
+/* ─── Text inputs ───────────────────────────────────────────────────── */
+
+.ttui-scope .ttui-input {
+	width: 100%;
+	height: 40px;
+	padding: 0 14px;
+	background: #fff;
+	border: 1px solid var(--ttui-border-field);
+	border-radius: var(--ttui-radius);
+	font-family: var(--ttui-font);
+	font-size: var(--ttui-font-size);
+	color: var(--ttui-text);
+	box-sizing: border-box;
+	outline: none;
+	transition: border-color var(--ttui-transition),
+	            box-shadow var(--ttui-transition);
+	box-shadow: none;
+}
+
+.ttui-scope .ttui-input::placeholder {
+	color: var(--ttui-text-placeholder);
+}
+
+.ttui-scope .ttui-input:hover:not(:disabled):not(:focus) {
+	border-color: var(--ttui-border-hover);
+}
+
+.ttui-scope .ttui-input:focus {
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+.ttui-scope .ttui-input:disabled {
+	background: var(--ttui-bg-soft);
+	color: var(--ttui-text-muted);
+	cursor: not-allowed;
+}
+
+/* Error state — usually paired with .ttui-form-hint--error. */
+.ttui-scope .ttui-input.is-invalid {
+	border-color: #b42318;
+}
+
+.ttui-scope .ttui-input.is-invalid:focus {
+	box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15);
+}
+
+/* ─── Textarea ──────────────────────────────────────────────────────── */
+
+.ttui-scope .ttui-textarea {
+	width: 100%;
+	height: auto;
+	min-height: 96px;
+	padding: 10px 14px;
+	background: #fff;
+	border: 1px solid var(--ttui-border-field);
+	border-radius: var(--ttui-radius);
+	font-family: var(--ttui-font);
+	font-size: var(--ttui-font-size);
+	color: var(--ttui-text);
+	line-height: 1.5;
+	box-sizing: border-box;
+	outline: none;
+	resize: vertical;
+	transition: border-color var(--ttui-transition),
+	            box-shadow var(--ttui-transition);
+}
+
+.ttui-scope .ttui-textarea::placeholder {
+	color: var(--ttui-text-placeholder);
+}
+
+.ttui-scope .ttui-textarea:hover:not(:disabled):not(:focus) {
+	border-color: var(--ttui-border-hover);
+}
+
+.ttui-scope .ttui-textarea:focus {
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+.ttui-scope .ttui-textarea:disabled {
+	background: var(--ttui-bg-soft);
+	color: var(--ttui-text-muted);
+	cursor: not-allowed;
+}
+
+/* ─── Native <select> ──────────────────────────────────────────────── */
+
+/* Strips the browser chrome and paints a custom chevron so a stacked
+ * column of inputs and selects line up at the same height. */
+.ttui-scope .ttui-select-native {
+	width: 100%;
+	height: 40px;
+	padding: 0 36px 0 14px;
+	background: #fff;
+	border: 1px solid var(--ttui-border-field);
+	border-radius: var(--ttui-radius);
+	font-family: var(--ttui-font);
+	font-size: var(--ttui-font-size);
+	color: var(--ttui-text);
+	box-sizing: border-box;
+	cursor: pointer;
+	outline: none;
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%2398a2b3' d='M6 8 0 0h12z'/></svg>");
+	background-repeat: no-repeat;
+	background-position: right 14px center;
+	transition: border-color var(--ttui-transition),
+	            box-shadow var(--ttui-transition);
+}
+
+.ttui-scope .ttui-select-native:hover:not(:disabled):not(:focus) {
+	border-color: var(--ttui-border-hover);
+}
+
+.ttui-scope .ttui-select-native:focus {
+	border-color: var(--ttui-accent);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring);
+}
+
+.ttui-scope .ttui-select-native:disabled {
+	background-color: var(--ttui-bg-soft);
+	color: var(--ttui-text-muted);
+	cursor: not-allowed;
+}
+
+/* ─── Width modifiers ───────────────────────────────────────────────── */
+
+/* Default is 100% (fills .ttui-form-control). Use these on short inputs
+ * (e.g. a postcode field, an integer setting) to keep them tidy. */
+.ttui-scope .ttui-input--xs    { max-width: 96px;  }
+.ttui-scope .ttui-input--sm    { max-width: 160px; }
+.ttui-scope .ttui-input--md    { max-width: 280px; }
+.ttui-scope .ttui-input--lg    { max-width: 480px; }
+
+/* Apply the same modifiers to selects + textareas too. */
+.ttui-scope .ttui-select-native--xs,
+.ttui-scope .ttui-textarea--xs { max-width: 96px;  }
+.ttui-scope .ttui-select-native--sm,
+.ttui-scope .ttui-textarea--sm { max-width: 160px; }
+.ttui-scope .ttui-select-native--md,
+.ttui-scope .ttui-textarea--md { max-width: 280px; }
+.ttui-scope .ttui-select-native--lg,
+.ttui-scope .ttui-textarea--lg { max-width: 480px; }

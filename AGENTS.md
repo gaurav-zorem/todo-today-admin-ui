@@ -1,6 +1,6 @@
 # Todo.today Admin UI — Reference for AI agents
 
-> **Version covered:** `0.9.0`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
+> **Version covered:** `0.10.0`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
 >
 > **What this file is for:** This is the complete reference for AI agents working with the Todo.today Admin UI library. Read it once, then you have everything needed to (a) build a new WordPress admin page using these components or (b) migrate an existing admin page to use them. No external lookups required.
 
@@ -1029,7 +1029,200 @@ For non-financial domains, map your states to these five semantics:
 - For modals that need focus trap or focus restore, layer that logic on top in consumer JS. The library handles dismiss + scroll lock only; focus management is consumer-owned (this is by design — keeps the library small and avoids stomping on plugin-specific focus needs).
 - Use `.ttui-modal--lg` whenever the body is AJAX-loaded or scrollable. The default compact modal has no max-height; long content will overflow.
 
-### 5.17 Empty state
+### 5.17 Settings layout
+
+**Purpose:** Skeleton for plugin settings pages — optional left sidebar with vertical tab nav + content column with section headers and form cards.
+
+**Markup — with sidebar (most plugin settings):**
+
+```html
+<div class="wrap ttui-scope">
+    <header class="ttui-pageheader">…</header>
+
+    <div class="ttui-settings-layout">
+        <nav class="ttui-settings-sidebar">
+            <ul class="ttui-settings-nav">
+                <li>
+                    <a class="ttui-settings-nav-link is-active" data-tab="whatsapp" href="#whatsapp">
+                        <span class="material-symbols-outlined">chat</span> WhatsApp OTP
+                    </a>
+                </li>
+                <li>
+                    <a class="ttui-settings-nav-link" data-tab="google" href="#google">
+                        <span class="material-symbols-outlined">passkey</span> Google OAuth
+                    </a>
+                </li>
+                <!-- … -->
+            </ul>
+        </nav>
+
+        <div class="ttui-settings-content">
+            <div class="ttui-settings-panel is-active" data-tab-panel="whatsapp">
+                <div class="ttui-settings-section-header">
+                    <h2>WhatsApp OTP</h2>
+                    <p>Configure WhatsApp Business API for OTP-based phone verification.</p>
+                </div>
+
+                <section class="ttui-card">
+                    <div class="ttui-form-row">…</div>
+                    <div class="ttui-form-row">…</div>
+                    <footer class="ttui-settings-card-footer">
+                        <button class="ttui-btn ttui-btn--primary">Save Changes</button>
+                    </footer>
+                </section>
+            </div>
+
+            <div class="ttui-settings-panel" data-tab-panel="google">…</div>
+        </div>
+    </div>
+</div>
+```
+
+**Markup — without sidebar (single-page settings):**
+
+```html
+<div class="ttui-settings-layout">
+    <div class="ttui-settings-content">
+        <div class="ttui-settings-section-header">
+            <h2>Hub Content</h2>
+        </div>
+        <section class="ttui-card">…</section>
+    </div>
+</div>
+```
+
+The content column auto-fills the full width when there's no sibling sidebar.
+
+**Class reference:**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-settings-layout` | Outer flex row. Flips to column at ≤900px viewport. |
+| `.ttui-settings-sidebar` | Optional left nav column. Fixed 240px wide. Card-style frame. |
+| `.ttui-settings-nav` | `<ul>` inside sidebar. Resets list styles. |
+| `.ttui-settings-nav-link` | Each tab. Works as `<a>` or `<button>`. Pad + icon + label flex row. |
+| `.is-active` (on a nav-link) | Dark-filled active tab (`#111827` bg, white text). |
+| `.ttui-settings-content` | Right column (or full width when no sidebar). |
+| `.ttui-settings-panel` | One panel per tab. Hidden by default; `.is-active` reveals. |
+| `.ttui-settings-section-header` | h2 + description pair above each card. |
+| `.ttui-settings-card-footer` | Right-aligned action row at the bottom of a `.ttui-card`. Use for Save Changes. |
+
+**Notes:**
+
+- **The library does NOT ship JS for tab switching.** Consumer plugin handles: clicking a nav-link → swap `.is-active` from old to new (both nav-link and panel) → optionally update URL hash or hidden form input. This stays plugin-specific because some plugins want URL-routed tabs (full reload), some want hash-based (no reload), and the form-saving lifecycle varies.
+- Nav-link icons accept Material Symbols (`<span class="material-symbols-outlined">…</span>`) or dashicons (`<span class="dashicons dashicons-…">…</span>`) — both are sized to 18px.
+
+**Gotchas:**
+
+- Place `.ttui-settings-panel` elements as direct children of `.ttui-settings-content`. The library hides non-active panels via `display: none`; nesting them deeper still works but breaks the CSS-only show/hide.
+- The dark-active style is intentionally strong (it's the only "selected" affordance). Don't add an additional outline or background to the link's hover state when it's already active — it'll look noisy.
+- For settings pages without tabs, the sidebar can be omitted entirely; you don't need to include an empty `<nav>` placeholder.
+
+### 5.18 Form row
+
+**Purpose:** Labeled form field with optional hint. The atom of every settings card.
+
+**Markup:**
+
+```html
+<section class="ttui-card">
+    <div class="ttui-form-row">
+        <label class="ttui-form-label" for="api-token">API Token</label>
+        <div class="ttui-form-control">
+            <input id="api-token" type="password" class="ttui-input">
+            <p class="ttui-form-hint">Used to authenticate server-to-server requests.</p>
+        </div>
+    </div>
+
+    <div class="ttui-form-row">
+        <label class="ttui-form-label" for="otp-template">OTP Template Name</label>
+        <div class="ttui-form-control">
+            <input id="otp-template" type="text" class="ttui-input" value="otp_verification">
+            <p class="ttui-form-hint">Template used for OTP login codes and phone number verification.</p>
+        </div>
+    </div>
+
+    <footer class="ttui-settings-card-footer">
+        <button class="ttui-btn ttui-btn--primary">Save Changes</button>
+    </footer>
+</section>
+```
+
+**Class reference:**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-form-row` | Each labeled field. Horizontal flex (label \| control), auto-divider between sibling rows. |
+| `.ttui-form-label` | Left column. Fixed 200px wide, top-aligned, bold. |
+| `.ttui-form-control` | Right column. Grows, contains the input + optional hint. |
+| `.ttui-form-hint` | Help text below the input. Muted, 13px. |
+| `.ttui-form-hint--error` | Error variant. Red text. |
+| `.ttui-form-row--stacked` | Modifier: label sits ABOVE the control (use for wide controls like an editor). |
+
+**Notes:**
+
+- Rows automatically gain top borders between siblings (`.ttui-form-row + .ttui-form-row`), so the first row has no top border and adjacent rows share one. **Do not** add manual `<hr>` between rows.
+- The label column is 200px deliberately — this matches the scan-line width used by every Todo.today settings page. Don't override unless the field's label is extra-long.
+- Stacks to a single column at ≤700px viewport.
+
+**Gotchas:**
+
+- For inputs styled by this library, use `.ttui-input` / `.ttui-textarea` / `.ttui-select-native` (§5.19). Mixing in raw WP-styled inputs will look mismatched against the labeled row.
+- The label's `for=` MUST match the input's `id` — otherwise clicking the label won't focus the input. Library doesn't enforce this; standard HTML responsibility.
+
+### 5.19 Input (text / textarea / native select)
+
+**Purpose:** Standardized text input, textarea, and native `<select>` for settings pages and modals.
+
+**Markup:**
+
+```html
+<input  type="text"     class="ttui-input" placeholder="API Token">
+<input  type="password" class="ttui-input" placeholder="•••••">
+<textarea               class="ttui-textarea" placeholder="Description"></textarea>
+<select                 class="ttui-select-native">
+    <option>summary</option>
+    <option>summary_large_image</option>
+</select>
+
+<!-- Short input -->
+<input type="text" class="ttui-input ttui-input--sm" placeholder="ZIP">
+```
+
+**Class reference:**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-input` | 40px tall text input. White bg, 1px border, accent focus ring. |
+| `.ttui-textarea` | Multi-line input. Auto-height with 96px minimum, vertical resize handle. |
+| `.ttui-select-native` | Native `<select>`, custom chevron. Matches `.ttui-input` height. |
+| `.is-invalid` (on .ttui-input) | Red border, red focus ring. Pair with `.ttui-form-hint--error`. |
+| `--xs` / `--sm` / `--md` / `--lg` | Width modifiers (96 / 160 / 280 / 480 px max-width). Apply on input, textarea, OR native select with their matching prefix. |
+
+**Distinction from `.ttui-field`:**
+
+| | `.ttui-field` (§5.3) | `.ttui-input` (this) |
+|---|---|---|
+| Use case | Filter bar pill, daterange/searchselect toggle | Settings page text input |
+| Height | 44px | 40px |
+| Box shadow | Yes (subtle outline) | No |
+| Width | Always `width: 100%` | 100% default but capped via `--xs/sm/md/lg` |
+
+When in doubt: in a filter bar use `.ttui-field`; in a `.ttui-form-row` use `.ttui-input`.
+
+**Notes:**
+
+- For `<select>`, the class is `.ttui-select-native` (not `.ttui-select`) — `.ttui-select-*` is reserved for future searchable / multi-select primitives.
+- Disabled state via native `:disabled`. No extra class needed.
+- The custom chevron on `.ttui-select-native` is a tiny inline SVG — no extra HTTP request.
+
+**Gotchas:**
+
+- Don't combine WP's `.regular-text` or `.large-text` with `.ttui-input` — WP's classes set fixed widths that fight `.ttui-input`'s width modifiers. Drop the WP classes and use `--sm/md/lg` instead.
+- `.ttui-textarea` opts into `resize: vertical`. If you need a non-resizable textarea (e.g. for very small fields), override locally with `resize: none`.
+- Native `<select>` chevron color is hard-coded to `#98a2b3` (the placeholder color) inside the SVG data URI. If you re-theme `--ttui-accent`, the chevron stays gray — by design (chevrons are passive indicators, not active CTAs).
+
+### 5.20 Empty state
 
 **Purpose:** Dashed-border "no results" panel shown in place of a table when filters yield zero rows.
 
@@ -1311,6 +1504,21 @@ Common pre-migration class name patterns and their library equivalents. Adapt pr
 | `<plugin>-modal-info` / `-actions` / `-loading` | `ttui-modal-info` / `-actions` / `-loading` | Compact-variant chrome |
 | `data-<plugin>-close` (attribute) | `data-ttui-modal-close` | Close-trigger marker |
 | `body.<plugin>-modal-open` | `body.ttui-modal-open` | Body scroll lock |
+| `<plugin>-admin-body` / `-admin-layout` | `ttui-settings-layout` | Settings page outer flex (sidebar + content) |
+| `<plugin>-admin-sidebar` | `ttui-settings-sidebar` | Settings left nav column |
+| `<plugin>-admin-nav` | `ttui-settings-nav` | Nav `<ul>` inside sidebar |
+| `<plugin>-admin-nav-link` (+ `--active`) | `ttui-settings-nav-link` (+ `.is-active`) | Each tab |
+| `<plugin>-admin-content` | `ttui-settings-content` | Right column |
+| `<plugin>-admin-section-header` | `ttui-settings-section-header` | h2 + description above each card |
+| `<plugin>-admin-card` | `ttui-card` *(library)* | Container card (use existing card primitive) |
+| `<plugin>-admin-card__footer` | `ttui-settings-card-footer` | Right-aligned save button row |
+| `<plugin>-form-row` / `<plugin>-form-table tr` | `ttui-form-row` | Labeled field |
+| `<plugin>-form-label` / `<plugin>-admin-table th` | `ttui-form-label` | Label column |
+| `<plugin>-form-control` / `<plugin>-admin-table td` | `ttui-form-control` | Input column |
+| `<plugin>-form-hint` / `.description` | `ttui-form-hint` | Hint text below input |
+| `<plugin>-input` / `.regular-text` / `.large-text` | `ttui-input` (+ `--xs/sm/md/lg`) | Text input |
+| `<plugin>-textarea` | `ttui-textarea` | Multi-line input |
+| `<plugin>-select` (native) | `ttui-select-native` | Native select with custom chevron |
 
 ### 6.7 Dual-class pattern explained
 

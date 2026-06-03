@@ -1,0 +1,207 @@
+/* settings-layout.css — sidebar + content layout for plugin settings pages.
+ *
+ * Two flavors a consumer picks via markup:
+ *
+ * (a) WITH sidebar (Onboarding / SEO Settings style):
+ *
+ *   <div class="ttui-settings-layout">
+ *     <nav class="ttui-settings-sidebar">
+ *       <ul class="ttui-settings-nav">
+ *         <li>
+ *           <a class="ttui-settings-nav-link is-active" data-tab="…">
+ *             <span class="material-symbols-outlined">chat</span> WhatsApp OTP
+ *           </a>
+ *         </li>
+ *         <li>
+ *           <a class="ttui-settings-nav-link" data-tab="…">
+ *             <span class="material-symbols-outlined">passkey</span> Google OAuth
+ *           </a>
+ *         </li>
+ *         …
+ *       </ul>
+ *     </nav>
+ *     <div class="ttui-settings-content">
+ *       …section header + cards…
+ *     </div>
+ *   </div>
+ *
+ * (b) WITHOUT sidebar (Guides Hub Content style):
+ *
+ *   <div class="ttui-settings-layout">
+ *     <div class="ttui-settings-content">
+ *       …section header + cards…
+ *     </div>
+ *   </div>
+ *
+ * Sidebar width is fixed at 240px; the content column flexes to fill.
+ * Layout has no sidebar styling fallback when there's a single child —
+ * the content column just takes the full available width.
+ *
+ * Content sections:
+ *
+ *   <div class="ttui-settings-section-header">
+ *     <h2>WhatsApp OTP</h2>
+ *     <p>Configure WhatsApp Business API for OTP-based phone verification.</p>
+ *   </div>
+ *
+ *   <section class="ttui-card">           ← reuses .ttui-card from the
+ *     <!-- form rows live here -->          card component
+ *     <footer class="ttui-settings-card-footer">
+ *       <button class="ttui-btn ttui-btn--primary">Save Changes</button>
+ *     </footer>
+ *   </section>
+ *
+ * Consumer JS handles tab switching: toggle .is-active on .ttui-settings-nav-link
+ * and show/hide content panels. The library doesn't ship JS for this since
+ * AB-style URL routing vs SPA-style hide-show vs option-saving form is a
+ * plugin-specific decision.
+ */
+
+/* ─── Outer layout ──────────────────────────────────────────────────── */
+
+.ttui-scope .ttui-settings-layout {
+	display: flex;
+	gap: 20px;
+	align-items: flex-start;
+}
+
+/* Single-child layout — content stretches edge to edge. */
+.ttui-scope .ttui-settings-layout > .ttui-settings-content:only-child {
+	flex: 1 1 100%;
+}
+
+@media (max-width: 900px) {
+	.ttui-scope .ttui-settings-layout {
+		flex-direction: column;
+	}
+}
+
+/* ─── Sidebar nav ───────────────────────────────────────────────────── */
+
+.ttui-scope .ttui-settings-sidebar {
+	flex: 0 0 240px;
+	background: #fff;
+	border-radius: var(--ttui-radius);
+	box-shadow: var(--ttui-shadow-sm);
+	overflow: hidden;
+	padding: 8px;
+}
+
+@media (max-width: 900px) {
+	.ttui-scope .ttui-settings-sidebar {
+		flex: 0 0 auto;
+		width: 100%;
+	}
+}
+
+.ttui-scope .ttui-settings-nav {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+/* Each tab item. Accepts <a> or <button>. */
+.ttui-scope .ttui-settings-nav-link {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 14px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ttui-text);
+	font: inherit;
+	font-size: var(--ttui-font-size);
+	font-weight: 500;
+	cursor: pointer;
+	text-decoration: none;
+	text-align: left;
+	width: 100%;
+	transition: background var(--ttui-transition),
+	            color var(--ttui-transition);
+}
+
+.ttui-scope .ttui-settings-nav-link:hover,
+.ttui-scope .ttui-settings-nav-link:focus-visible {
+	background: #f3f4f6;
+	color: var(--ttui-text);
+	outline: none;
+}
+
+/* Active tab — dark filled with white label and icon. */
+.ttui-scope .ttui-settings-nav-link.is-active {
+	background: #111827;
+	color: #fff;
+}
+
+.ttui-scope .ttui-settings-nav-link.is-active:hover,
+.ttui-scope .ttui-settings-nav-link.is-active:focus-visible {
+	background: #1f2937;
+	color: #fff;
+}
+
+/* Icon inside a nav link (Material Symbols or dashicon). */
+.ttui-scope .ttui-settings-nav-link .material-symbols-outlined,
+.ttui-scope .ttui-settings-nav-link .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+}
+
+/* ─── Content column ───────────────────────────────────────────────── */
+
+.ttui-scope .ttui-settings-content {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* ─── Section header (h2 + description) ────────────────────────────── */
+
+/* The "WhatsApp OTP / Configure…" lead-in above each card. */
+.ttui-scope .ttui-settings-section-header {
+	margin: 0 0 14px;
+	padding: 0 4px;
+}
+
+.ttui-scope .ttui-settings-section-header h2 {
+	margin: 0 0 4px;
+	font-family: var(--ttui-font);
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--ttui-text-strong);
+	line-height: 1.3;
+}
+
+.ttui-scope .ttui-settings-section-header p {
+	margin: 0;
+	font-size: var(--ttui-font-size-sm);
+	color: var(--ttui-text-muted);
+}
+
+/* ─── Settings card footer (Save button row) ───────────────────────── */
+
+/* Use inside a .ttui-card as the last child. Right-aligns the action
+ * button(s) on a top border, with consistent padding. */
+.ttui-scope .ttui-settings-card-footer {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 20px;
+	border-top: 1px solid #eef0f2;
+	background: #fff;
+}
+
+/* Multiple tab panels living in the same content column — show only the
+ * .is-active one. Consumer JS toggles the class. */
+.ttui-scope .ttui-settings-panel {
+	display: none;
+}
+
+.ttui-scope .ttui-settings-panel.is-active {
+	display: block;
+}
