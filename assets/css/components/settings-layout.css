@@ -103,7 +103,9 @@
 	gap: 2px;
 }
 
-/* Each tab item. Accepts <a> or <button>. */
+/* Each tab item. Accepts <a> or <button>. Idle text color is the
+ * medium gray Onboarding / SEO used pre-migration — keeps inactive
+ * tabs visually quiet so the .is-active dark-filled item stands out. */
 .ttui-scope .ttui-settings-nav-link {
 	display: flex;
 	align-items: center;
@@ -112,7 +114,7 @@
 	border: 0;
 	border-radius: 6px;
 	background: transparent;
-	color: var(--ttui-text);
+	color: #6B7280;
 	font: inherit;
 	font-size: var(--ttui-font-size);
 	font-weight: 500;
@@ -127,7 +129,7 @@
 .ttui-scope .ttui-settings-nav-link:hover,
 .ttui-scope .ttui-settings-nav-link:focus-visible {
 	background: #f3f4f6;
-	color: var(--ttui-text);
+	color: #6B7280;
 	outline: none;
 }
 
