@@ -55,12 +55,19 @@
 
 /* Sticky variant — sticks to the top of the viewport, offset by WP's
    admin-bar height (32px). Use when the page has a tall scrollable
-   body so the title and actions stay reachable. */
+   body so the title and actions stay reachable.
+
+   The default 18px bottom margin is zeroed here because the sticky
+   variant always pairs with a consumer-side body wrap (Onboarding's
+   .todo-ob-admin-body-wrap, SEO's .tts-admin-body-wrap, etc.) that
+   carries its own top padding. Without this zero, the consumer's
+   padding stacks on top of the library margin and the gap doubles. */
 .ttui-scope .ttui-pageheader--sticky {
 	position: sticky;
 	top: 32px;
 	z-index: 100;
 	box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+	margin-bottom: 0;
 }
 
 /* When the header lives inside a WordPress .wrap (which has 10px top +
