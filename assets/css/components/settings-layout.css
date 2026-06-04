@@ -79,7 +79,7 @@
 /* ─── Sidebar nav ───────────────────────────────────────────────────── */
 
 .ttui-scope .ttui-settings-sidebar {
-	flex: 0 0 240px;
+	flex: 0 0 260px;
 	background: #fff;
 	border-radius: var(--ttui-radius);
 	box-shadow: var(--ttui-shadow-sm);
@@ -163,15 +163,16 @@
 
 /* The "WhatsApp OTP / Configure…" lead-in above each card. */
 .ttui-scope .ttui-settings-section-header {
-	margin: 0 0 14px;
+	margin: 0 0 20px;
 	padding: 0 4px;
 }
 
 .ttui-scope .ttui-settings-section-header h2 {
 	margin: 0 0 4px;
 	font-family: var(--ttui-font);
-	font-size: 16px;
-	font-weight: 700;
+	font-size: 20px;
+	font-weight: 800;
+	letter-spacing: -0.01em;
 	color: var(--ttui-text-strong);
 	line-height: 1.3;
 }
@@ -180,6 +181,7 @@
 	margin: 0;
 	font-size: var(--ttui-font-size-sm);
 	color: var(--ttui-text-muted);
+	line-height: 1.5;
 }
 
 /* ─── Settings card footer (Save button row) ───────────────────────── */
