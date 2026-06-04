@@ -56,13 +56,29 @@
 	line-height: 1.4;
 }
 
-/* Control column — input + optional hint. Grows to fill remaining width. */
+/* Control column — input + optional hint. Grows to fill remaining width.
+ * align-items: flex-start (not stretch) so non-input children — image
+ * previews, native WP buttons, custom composites — keep their content
+ * width instead of being stretched edge-to-edge. .ttui-input /
+ * -textarea / -select-native still span the full column because they
+ * set `width: 100%` explicitly. */
 .ttui-scope .ttui-form-control {
 	flex: 1 1 auto;
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
+	align-items: flex-start;
 	gap: 8px;
+}
+
+/* Long-form hints and library inputs should still span the full
+ * available width. The hint paragraph would otherwise shrink to its
+ * content width and break line consistency. */
+.ttui-scope .ttui-form-control > .ttui-form-hint,
+.ttui-scope .ttui-form-control > .ttui-input,
+.ttui-scope .ttui-form-control > .ttui-textarea,
+.ttui-scope .ttui-form-control > .ttui-select-native {
+	align-self: stretch;
 }
 
 /* Hint text below the input. */
