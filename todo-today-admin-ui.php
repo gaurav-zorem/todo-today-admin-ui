@@ -3,7 +3,7 @@
  * Plugin Name:       Todo.today Admin UI
  * Plugin URI:        https://github.com/gaurav-zorem/todo-today-admin-ui
  * Description:       Shared admin design library (CSS + vanilla JS) for Todo.today plugins. Provides a Bootstrap-style component set under the .ttui-scope wrapper so consumer plugins can ship identical-looking filter bars, data tables, bulk actions, modals, and other primitives without duplicating styles.
- * Version:           0.10.2
+ * Version:           0.10.3
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Todo.today
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TTUI_VERSION', '0.10.2' );
+define( 'TTUI_VERSION', '0.10.3' );
 define( 'TTUI_FILE', __FILE__ );
 define( 'TTUI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TTUI_URL', plugin_dir_url( __FILE__ ) );

@@ -187,15 +187,25 @@
 /* ─── Settings card footer (Save button row) ───────────────────────── */
 
 /* Use inside a .ttui-card as the last child. Right-aligns the action
- * button(s) on a top border, with consistent padding. */
+ * button(s) on a top border, with consistent padding. The light gray
+ * background distinguishes the footer strip from the white form rows
+ * above — the visual cue that "this is where you save." */
 .ttui-scope .ttui-settings-card-footer {
 	display: flex;
 	justify-content: flex-end;
 	align-items: center;
 	gap: 10px;
-	padding: 14px 20px;
-	border-top: 1px solid #eef0f2;
-	background: #fff;
+	padding: 14px 24px;
+	border-top: 1px solid #f3f4f6;
+	background: #f9fafb;
+}
+
+/* The Save button in a card footer wants extra horizontal padding —
+ * scan-friendly so the user's eye lands on it as the primary action.
+ * Library default .ttui-btn padding is 8px 14px (right for sidebar /
+ * header buttons), so this only widens the footer instance. */
+.ttui-scope .ttui-settings-card-footer .ttui-btn {
+	padding: 8px 22px;
 }
 
 /* Multiple tab panels living in the same content column — show only the

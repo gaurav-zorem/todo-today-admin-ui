@@ -43,13 +43,16 @@
 
 /* Label column — fixed width so a column of rows aligns. Top-aligned so
  * a multi-line description in the right column doesn't pull the label
- * down. */
+ * down. Color is the medium dark gray that the original Onboarding /
+ * SEO designs used (not the near-black --ttui-text-strong) — labels
+ * here are scan-line anchors, not headlines, so a softer shade reads
+ * better against the body text below. */
 .ttui-scope .ttui-form-label {
 	flex: 0 0 200px;
 	padding-top: 10px; /* visually centers against a single-line input */
 	font-size: var(--ttui-font-size);
 	font-weight: 600;
-	color: var(--ttui-text-strong);
+	color: #374151;
 	line-height: 1.4;
 }
 
