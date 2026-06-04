@@ -379,7 +379,7 @@
 	}
 
 	window.TTUI = {
-		version: '0.10.4',
+		version: '0.10.5',
 		register: register,
 
 		/**

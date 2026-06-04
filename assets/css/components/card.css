@@ -15,18 +15,21 @@
  *     <table class="ttui-table">…</table>
  *   </section>
  *
- * overflow: visible so popovers (e.g. column-visibility) can extend below
- * the card when the table is short. The card's contents have the same
- * #fff background as the card itself, so removing overflow:hidden doesn't
- * expose square corners poking out of the rounded card.
+ * overflow: hidden so child elements with their own backgrounds (e.g.
+ * the gray .ttui-settings-card-footer) follow the card's 14px rounded
+ * corners cleanly. Consumer cards that need a popover to escape the
+ * card boundary (e.g. AB's Columns-visibility popover) should override
+ * with `overflow: visible` on their plugin-specific secondary class.
  */
 
 .ttui-scope .ttui-card {
 	background: #fff;
 	border: 1px solid #e5e7eb;
 	border-radius: 14px;
-	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
-	overflow: visible;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+	padding: 0;
+	margin-bottom: 0;
+	overflow: hidden;
 }
 
 /* Optional header strip — count text on the left, toolbar on the right. */
