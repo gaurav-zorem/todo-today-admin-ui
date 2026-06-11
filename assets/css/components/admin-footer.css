@@ -1,0 +1,12 @@
+/* admin-footer.css — hides the entire WP admin footer (#wpfooter) on
+ * pages that opt into TTUI.
+ *
+ * Exception to the scoping rule: #wpfooter is rendered by core outside
+ * .ttui-scope, so the selector has to be global. The stylesheet only
+ * loads on pages a consumer plugin opted into, which is the de-facto
+ * scope.
+ */
+
+#wpfooter {
+	display: none;
+}

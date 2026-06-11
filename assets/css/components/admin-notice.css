@@ -1,0 +1,45 @@
+/* admin-notice.css — opinionated WP admin-notice handling for TTUI pages.
+ *
+ * WordPress emits `.notice` and `.update-nag` elements on every admin
+ * page load: WP-core update nags, third-party plugin notices, "Settings
+ * saved" banners, etc. On a TTUI-scoped page they interrupt the
+ * carefully-tuned header + form layout. This component:
+ *
+ *   1. Hides every `.notice` / `.update-nag` that DOESN'T carry the
+ *      `.ttui-notice` opt-in marker — keeps the page surface clean.
+ *   2. Styles `.ttui-notice` consistently (rounded corners, 0/20/16 px
+ *      margin so the banner sits between the page header band and the
+ *      first card with the right gap).
+ *
+ * Markup contract for a consumer plugin's own success notice:
+ *
+ *     <hr class="wp-header-end" />        ← anchor for WP admin JS
+ *     <?php if ( $saved ) : ?>
+ *         <div class="notice notice-success is-dismissible ttui-notice">
+ *             <p>Settings saved.</p>
+ *         </div>
+ *     <?php endif; ?>
+ *
+ * The `wp-header-end` marker stops WordPress's admin JS from auto-
+ * moving notices to right after the first `<h1>`, which would otherwise
+ * land them inside the `.ttui-pageheader` band.
+ *
+ * Scope: rules key off `body.ttui-page`. `TTUI::enqueue()` adds that
+ * body class automatically — consumer plugins don't have to wire it up.
+ *
+ * Why `body` (not `.ttui-scope`): WP outputs notices outside the
+ * consumer's `<div class="wrap ttui-scope">` initially; admin JS only
+ * later moves them inside. Scoping the rules to `.ttui-scope` would
+ * cause a flash-of-visible-notice before JS runs. A `body` class
+ * applies from the first paint.
+ */
+
+body.ttui-page #wpbody-content .notice:not(.ttui-notice),
+body.ttui-page #wpbody-content .update-nag {
+	display: none !important;
+}
+
+body.ttui-page .ttui-notice {
+	margin: 0 20px 16px;
+	border-radius: var(--ttui-radius);
+}

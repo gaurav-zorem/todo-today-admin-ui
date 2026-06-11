@@ -60,10 +60,39 @@ class TTUI {
 
 	public static function enqueue_style() {
 		wp_enqueue_style( self::STYLE_HANDLE );
+		self::mark_body_as_ttui_page();
 	}
 
 	public static function enqueue_script() {
 		wp_enqueue_script( self::SCRIPT_HANDLE );
+	}
+
+	/**
+	 * Adds `ttui-page` to `<body class="…">` on the current admin page.
+	 * The admin-notice component (and any future component that needs
+	 * body-level scoping) keys off this class. Idempotent — multiple
+	 * calls in one request only register the filter once.
+	 *
+	 * Timing: `admin_enqueue_scripts` fires before `admin_body_class` is
+	 * evaluated in admin-header.php, so the filter applies this request.
+	 *
+	 * Scoped here (inside enqueue_style) instead of in register_assets so
+	 * unrelated admin pages — that load the library through a stray
+	 * dependency but never call enqueue() — don't pick up the class.
+	 */
+	private static function mark_body_as_ttui_page() {
+		static $added = false;
+		if ( $added ) {
+			return;
+		}
+		add_filter( 'admin_body_class', function ( $classes ) {
+			$existing = is_string( $classes ) ? $classes : '';
+			if ( false !== strpos( ' ' . $existing . ' ', ' ttui-page ' ) ) {
+				return $existing;
+			}
+			return trim( $existing . ' ttui-page' );
+		} );
+		$added = true;
 	}
 
 	/**
