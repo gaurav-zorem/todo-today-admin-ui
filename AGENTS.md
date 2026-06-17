@@ -1,6 +1,6 @@
 # Todo.today Admin UI — Reference for AI agents
 
-> **Version covered:** `0.10.0`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
+> **Version covered:** `0.14.1`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
 >
 > **What this file is for:** This is the complete reference for AI agents working with the Todo.today Admin UI library. Read it once, then you have everything needed to (a) build a new WordPress admin page using these components or (b) migrate an existing admin page to use them. No external lookups required.
 
@@ -476,6 +476,47 @@ No setup required. Works for any markup using `.ttui-table-scroll`.
 **Modifiers:**
 
 The library does not yet ship column-width modifiers — column widths are plugin-specific and stay in the consumer's own CSS. Define them with class selectors on `<th>` and `<td>` (e.g. `.tta-col-price { width: 140px }`).
+
+**Sticky column modifiers (since 0.14.0):**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-col-sticky-right` | Pin this column to the right edge of `.ttui-table-scroll` during horizontal scroll. Apply to the `<th>` AND every matching `<td>`. |
+| `.ttui-col-sticky-left` | Same, pinned to the left edge. Use for row checkbox / icon columns. |
+
+```html
+<table class="ttui-table">
+    <thead>
+        <tr>
+            <th class="ttui-col-sticky-left">☐</th>
+            <th>…</th>
+            <th>…</th>
+            <th class="ttui-col-sticky-right">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="ttui-col-sticky-left"><input type="checkbox"></td>
+            <td>…</td>
+            <td>…</td>
+            <td class="ttui-col-sticky-right">⋮</td>
+        </tr>
+    </tbody>
+</table>
+```
+
+- The cell paints its own background that matches the table chrome — `#f8f9fa` in the thead, `#fff` in the body, with the same `#fafbfc` hover tint and `#f0f7ff` selected tint as a normal row. Columns sliding under it during scroll stay hidden.
+- A short 8 px shadow on the inner edge gives the visible "floating column" cue.
+- Header sticky cells sit at `z-index: 3`, body sticky cells at `z-index: 2`, so the header always wins at the corner.
+- The library handles thead and selected-row tints automatically; you don't need to add per-state CSS.
+- When a sticky cell contains a popover with `aria-expanded="true"` (the kebab actions menu, columns popover, etc.) the cell is auto-lifted to `z-index: 50` via a `:has()` rule, so the popover paints above the **next** row's sticky cell instead of being clipped by it. Modern browsers only (Chrome 105+, Firefox 121+, Safari 15.4+); older browsers fall back to the clipping bug.
+
+**Sticky column gotchas:**
+
+- The wrapping `.ttui-table-scroll` must be the only `overflow-x: auto` ancestor. If a parent (e.g. a custom card frame) sets `overflow: hidden`, `position: sticky` silently does nothing.
+- Apply the modifier to the `<th>` AND every matching `<td>` — missing one will let a column underneath bleed through during scroll.
+- The modifier doesn't set a width. Add `width: 60px` (or similar) in your plugin CSS so the sticky column doesn't get squeezed when content piles up.
+- Don't combine `.ttui-col-sticky-right` and `.ttui-col-sticky-left` on the same cell — pick one side per column.
 
 **Gotchas:**
 

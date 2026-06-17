@@ -247,3 +247,89 @@
 .ttui-scope .ttui-table th.ttui-sortable.is-sorted {
 	color: var(--ttui-accent);
 }
+
+/* =========================================================================
+   Sticky column modifiers
+   =========================================================================
+
+   Opt-in `position: sticky` for any single column. Apply the modifier to
+   the matching <th> AND every <td> in that column. The cell paints its
+   own background so columns underneath don't bleed through when they
+   slide under during horizontal scroll.
+
+   Typical use — pin the row-actions kebab column to the right:
+
+     <th class="ttui-col-sticky-right">Actions</th>
+     <td class="ttui-col-sticky-right">…kebab…</td>
+
+   For sticky to actually work the table's overflow ancestor MUST be the
+   `.ttui-table-scroll` wrapper — that's the element providing the scroll
+   context. No other ancestor (e.g. .ttui-card) may set overflow:hidden.
+
+   Pair `--right` with `--left` for a two-side freeze (e.g. row checkbox
+   column on the left + row actions on the right). Library doesn't ship
+   middle/multi-column variants — consumer plugins can layer their own
+   if needed (see `right: <Npx>` offsets).
+*/
+
+.ttui-scope .ttui-table .ttui-col-sticky-right,
+.ttui-scope .ttui-table .ttui-col-sticky-left {
+	position: sticky;
+	z-index: 2;
+	/* Tightly-clipped shadow so the column visibly floats over scrolled
+	   content without bleeding shadow onto neighbouring cells. */
+}
+
+.ttui-scope .ttui-table .ttui-col-sticky-right {
+	right: 0;
+	box-shadow: -8px 0 8px -8px rgba(15, 23, 42, 0.18);
+}
+
+.ttui-scope .ttui-table .ttui-col-sticky-left {
+	left: 0;
+	box-shadow: 8px 0 8px -8px rgba(15, 23, 42, 0.18);
+}
+
+/* Match the existing thead / tbody / hover / selected backgrounds so the
+   sticky cell looks continuous with the row underneath when scrolled. */
+.ttui-scope .ttui-table thead th.ttui-col-sticky-right,
+.ttui-scope .ttui-table thead th.ttui-col-sticky-left,
+.ttui-scope .ttui-table thead td.ttui-col-sticky-right,
+.ttui-scope .ttui-table thead td.ttui-col-sticky-left {
+	background: #f8f9fa;
+	/* Above the body sticky cells when they meet at a corner. */
+	z-index: 3;
+}
+
+.ttui-scope .ttui-table tbody td.ttui-col-sticky-right,
+.ttui-scope .ttui-table tbody td.ttui-col-sticky-left,
+.ttui-scope .ttui-table tbody th.ttui-col-sticky-right,
+.ttui-scope .ttui-table tbody th.ttui-col-sticky-left {
+	background: #fff;
+}
+
+.ttui-scope .ttui-table tbody tr:hover td.ttui-col-sticky-right,
+.ttui-scope .ttui-table tbody tr:hover td.ttui-col-sticky-left,
+.ttui-scope .ttui-table tbody tr:hover th.ttui-col-sticky-right,
+.ttui-scope .ttui-table tbody tr:hover th.ttui-col-sticky-left {
+	background: #fafbfc;
+}
+
+.ttui-scope .ttui-table tbody tr.is-selected td.ttui-col-sticky-right,
+.ttui-scope .ttui-table tbody tr.is-selected td.ttui-col-sticky-left,
+.ttui-scope .ttui-table tbody tr.is-selected th.ttui-col-sticky-right,
+.ttui-scope .ttui-table tbody tr.is-selected th.ttui-col-sticky-left {
+	background: #f0f7ff;
+}
+
+/* Lift the sticky cell above siblings whenever it contains an open
+   popover — kebab actions menu or columns popover. Without this the
+   menu (rendered inside the cell's stacking context at z-index 20)
+   gets painted over by the *next* row's sticky cell at z-index 2.
+   Modern browsers only; old browsers fall back to the bug. */
+.ttui-scope .ttui-table tbody td.ttui-col-sticky-right:has( [aria-expanded="true"] ),
+.ttui-scope .ttui-table tbody td.ttui-col-sticky-left:has( [aria-expanded="true"] ),
+.ttui-scope .ttui-table tbody th.ttui-col-sticky-right:has( [aria-expanded="true"] ),
+.ttui-scope .ttui-table tbody th.ttui-col-sticky-left:has( [aria-expanded="true"] ) {
+	z-index: 50;
+}
