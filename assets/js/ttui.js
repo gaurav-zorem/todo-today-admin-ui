@@ -500,5 +500,33 @@
 		refreshModalLock: function () {
 			refreshModalLock();
 		},
+
+		/**
+		 * Toggle the visible state of a .ttui-filter-loading element and
+		 * (optionally) dim a target section while an AJAX request is in
+		 * flight. Pair with `data-ttui-loading-target="<selector>"` on
+		 * the loader element to wire up the dim — the library adds
+		 * `.ttui-is-loading` to every matching node when on=true and
+		 * removes it on off.
+		 *
+		 * @param {Element|string} loader  The loader element (or CSS selector for it).
+		 * @param {boolean}        on      true = show + dim target; false = hide + restore.
+		 */
+		setLoading: function (loader, on) {
+			if (typeof loader === 'string') {
+				loader = document.querySelector(loader);
+			}
+			if (!loader) {
+				return;
+			}
+			loader.hidden = !on;
+			var sel = loader.getAttribute('data-ttui-loading-target');
+			if (sel) {
+				var targets = document.querySelectorAll(sel);
+				for (var i = 0; i < targets.length; i++) {
+					targets[i].classList.toggle('ttui-is-loading', !!on);
+				}
+			}
+		},
 	};
 })(window, document);

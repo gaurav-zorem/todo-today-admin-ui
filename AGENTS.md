@@ -319,18 +319,22 @@ For use next to a bulk-action select (fixed width), add `.ttui-bulk-search`:
 
 ### 5.5 Loading spinner
 
-**Purpose:** A small inline spinner for "Updating…" affordances next to filters or in the bulk bar.
+**Purpose:** A small inline spinner for "Updating…" affordances next to filters or in the bulk bar, plus an optional dim-overlay on a target section while the AJAX request is in flight.
 
 **Markup:**
 
 ```html
-<span class="ttui-filter-loading" id="my-filter-loading" hidden aria-live="polite">
+<span class="ttui-filter-loading"
+      id="my-filter-loading"
+      data-ttui-loading-target="#my-section"
+      hidden
+      aria-live="polite">
     <span class="ttui-spinner" aria-hidden="true"></span>
     Updating…
 </span>
 ```
 
-To hide/show, toggle the `hidden` attribute on the outer span.
+To toggle: use `TTUI.setLoading(loader, true|false)` (preferred) or manually toggle the `hidden` attribute. The library helper also handles the dim-overlay step below.
 
 **Class reference:**
 
@@ -338,11 +342,29 @@ To hide/show, toggle the `hidden` attribute on the outer span.
 |---|---|
 | `.ttui-filter-loading` | Outer wrapper. `display: inline-flex` (8px gap), muted gray, 13px font. Hidden when `[hidden]` is present. |
 | `.ttui-spinner` | Standalone 14px CSS spinner (border-with-accent-top, 0.8s rotation). |
+| `.ttui-is-loading` | State class the library applies (via `TTUI.setLoading`) to the section pointed at by `data-ttui-loading-target`. Drops opacity to 0.55 + pointer-events: none + 0.15s ease transition. Scoped under `.ttui-scope` so it can't bleed into unrelated tables on the same page. |
+
+**Optional dim-overlay wiring:**
+
+Add `data-ttui-loading-target="<css-selector>"` to the loader element pointing at the section you want to dim. Then call:
+
+```js
+TTUI.setLoading(document.getElementById('my-filter-loading'), true);  // show + dim
+TTUI.setLoading(document.getElementById('my-filter-loading'), false); // hide + restore
+```
+
+The helper:
+
+- Toggles `[hidden]` on the loader.
+- Reads `data-ttui-loading-target` and adds/removes `.ttui-is-loading` on every matching element (`querySelectorAll`, not just the first).
+- Accepts a CSS selector string in place of the element, so `TTUI.setLoading('#my-filter-loading', true)` also works.
 
 **Gotchas:**
 
 - The library guards the `inline-flex` rule with `:not([hidden])` so toggling the `hidden` attribute actually hides it — otherwise display would override the UA `[hidden] { display: none }` rule.
 - Use `aria-live="polite"` so screen readers announce the loading state.
+- `.ttui-is-loading` uses opacity, not `visibility: hidden` — keeps layout stable so the section doesn't reflow during the AJAX swap.
+- `data-ttui-loading-target` is optional. Omit it if you don't want the dim overlay (e.g. a tiny inline filter that doesn't have a paired content area).
 
 ### 5.6 Card
 
@@ -1671,6 +1693,7 @@ The library exposes a small global object `window.TTUI` and a PHP facade `TTUI` 
 | `TTUI.register( name, initFn )` | function | Register a component initializer for `data-ttui-<name>` elements. Currently unused by shipped components — reserved for future extensions. |
 | `TTUI.scan( root )` | function | Re-walks `root` (defaults to `document`) and instantiates any newly inserted `data-ttui-*` components. Also re-evaluates the floating table-scroll proxy. |
 | `TTUI.refreshModalLock()` | function | Sync `body.ttui-modal-open` against the current set of open `.ttui-modal` elements. Call after programmatically opening a modal so the body scroll lock applies immediately. |
+| `TTUI.setLoading( loader, on )` | function | Toggle the `[hidden]` attribute on a `.ttui-filter-loading` element and, when the element carries a `data-ttui-loading-target` selector, add/remove `.ttui-is-loading` on every matching node. `loader` accepts either a DOM element or a CSS selector string. See §5.5 for the markup contract. |
 
 ### 7.3 Auto-installed behaviors
 

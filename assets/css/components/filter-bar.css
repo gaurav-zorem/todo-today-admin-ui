@@ -245,3 +245,14 @@
 @keyframes ttui-spin {
 	to { transform: rotate(360deg); }
 }
+
+/* Companion dim-overlay state class. Pair with `data-ttui-loading-target`
+   on a .ttui-filter-loading element + TTUI.setLoading(loader, true/false)
+   to fade + pointer-disable the target while an AJAX request is in
+   flight. Scoped under .ttui-scope so it can't bleed into unrelated
+   tables / sections on the same page. */
+.ttui-scope .ttui-is-loading {
+	opacity: 0.55;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
+}
