@@ -83,6 +83,7 @@
 			scan(pendingScans.shift());
 		}
 		installActionsMenuGlobalHandlers();
+		installColumnsGlobalHandlers();
 		installTableScrollProxy();
 		installModalGlobalHandlers();
 	}
@@ -156,6 +157,96 @@
 		document.addEventListener('keydown', function (event) {
 			if (event.key === 'Escape') {
 				closeAllActionsMenus();
+			}
+		});
+	}
+
+	/* ------------------------------------------------------------------
+	 * Columns popover — Screen-Options-style show/hide column toggles.
+	 *
+	 * The CSS classes are the contract: no per-element init, AJAX-
+	 * inserted markup works for free. One document click handler:
+	 *   - click on .ttui-columns-toggle → toggle sibling .ttui-columns-popover
+	 *   - click inside the popover → leave it open (consumer's switch flip)
+	 *   - click anywhere else → close every open popover
+	 *
+	 * Each switch flip dispatches a `ttui:columns-change` CustomEvent on
+	 * the parent .ttui-columns element with `{key, visible}` in the
+	 * detail. The consumer listens for that event and owns the actual
+	 * column-hiding mechanism (CSS rule on the table, persist to
+	 * user_meta, AJAX call, etc).
+	 *
+	 * Escape closes the active popover.
+	 * ------------------------------------------------------------------ */
+
+	function closeAllColumnsPopovers(except) {
+		var popovers = document.querySelectorAll('.ttui-columns-popover');
+		for (var i = 0; i < popovers.length; i++) {
+			if (popovers[i] !== except) {
+				popovers[i].hidden = true;
+			}
+		}
+		var toggles = document.querySelectorAll('.ttui-columns-toggle');
+		for (var j = 0; j < toggles.length; j++) {
+			var popover = toggles[j].parentNode &&
+				toggles[j].parentNode.querySelector('.ttui-columns-popover');
+			if (popover && popover !== except) {
+				toggles[j].setAttribute('aria-expanded', 'false');
+			}
+		}
+	}
+
+	function installColumnsGlobalHandlers() {
+		document.addEventListener('click', function (event) {
+			var toggle = event.target.closest('.ttui-columns-toggle');
+			if (toggle) {
+				var popover = toggle.parentNode &&
+					toggle.parentNode.querySelector('.ttui-columns-popover');
+				if (!popover) {
+					return;
+				}
+				var willOpen = popover.hidden;
+				closeAllColumnsPopovers(willOpen ? popover : null);
+				popover.hidden = !willOpen;
+				toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+				event.stopPropagation();
+				return;
+			}
+
+			// Click inside an open popover → leave it open. The inner
+			// `change` handler picks up the switch flip via a separate
+			// listener below.
+			var insidePopover = event.target.closest('.ttui-columns-popover');
+			if (insidePopover) {
+				return;
+			}
+
+			// Click outside any toggle or popover → close all.
+			closeAllColumnsPopovers();
+		});
+
+		document.addEventListener('change', function (event) {
+			var input = event.target;
+			if (!input || !input.classList || !input.classList.contains('ttui-toggle-input')) {
+				return;
+			}
+			var root = input.closest('.ttui-columns');
+			if (!root) {
+				return;
+			}
+			var key = input.getAttribute('data-col-key');
+			if (!key) {
+				return;
+			}
+			root.dispatchEvent(new CustomEvent('ttui:columns-change', {
+				detail: { key: key, visible: !!input.checked },
+				bubbles: true,
+			}));
+		});
+
+		document.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape') {
+				closeAllColumnsPopovers();
 			}
 		});
 	}

@@ -647,7 +647,81 @@ For non-financial domains, map your states to these five semantics:
 - Use `<button type="button">` for JS-driven menu items, `<a href="…">` for navigation. Both are styled identically.
 - The default menu has `min-width: 150px` and right-aligns. If your menu overflows the right edge of the screen, that's an open issue — the library doesn't yet ship a left-align modifier.
 
-### 5.12 Pagination
+### 5.12 Columns popover
+
+**Purpose:** Screen-Options-style dropdown that toggles show/hide for individual columns in a data table. The library owns the open/close + click-outside behaviour + the toggle-switch styling; the consumer owns the actual hiding mechanism (typically a `<style>` block with `[data-col-key="..."] { display: none }` rules plus persistence to user_meta).
+
+**Markup:**
+
+```html
+<div class="ttui-columns" data-ttui-columns>
+    <button type="button" class="ttui-columns-toggle"
+            aria-haspopup="true" aria-expanded="false">
+        <span class="dashicons dashicons-screenoptions" aria-hidden="true"></span>
+        <span class="ttui-columns-toggle-label">Columns</span>
+    </button>
+    <div class="ttui-columns-popover" hidden>
+        <div class="ttui-columns-popover-header">Show / hide columns</div>
+        <ul class="ttui-columns-list">
+            <li class="ttui-columns-item">
+                <label class="ttui-columns-row">
+                    <span class="ttui-columns-name">Date / Time</span>
+                    <span class="ttui-toggle-switch">
+                        <input type="checkbox" class="ttui-toggle-input"
+                               data-col-key="date" checked />
+                        <span class="ttui-toggle-track" aria-hidden="true"></span>
+                    </span>
+                </label>
+            </li>
+            <!-- repeat per column -->
+        </ul>
+    </div>
+</div>
+```
+
+**Class reference:**
+
+| Class | Notes |
+|---|---|
+| `.ttui-columns` | Outer wrapper. Required `position: relative` so the popover anchors against it. |
+| `.ttui-columns-toggle` | The "Columns" button. 32px tall pill with a dashicons-screenoptions icon + label. |
+| `.ttui-columns-popover` | The dropdown panel. Absolutely positioned below the toggle, right-aligned. Toggle visibility via the `hidden` attribute. |
+| `.ttui-columns-popover-header` | Optional ALL-CAPS section heading at the top of the popover. |
+| `.ttui-columns-list` | The `<ul>` container. No height cap — let it grow with content. |
+| `.ttui-columns-row` | The clickable `<label>` per column. Flex row with name on the left, toggle on the right. |
+| `.ttui-columns-name` | The column label text inside the row. |
+| `.ttui-toggle-switch` | Wrapper for the checkbox + track. `display: contents` so the track participates directly in the row's flex layout. |
+| `.ttui-toggle-input` | The actual `<input type="checkbox">`. Visually hidden. Carries `data-col-key="..."` — read in the change event. |
+| `.ttui-toggle-track` | The visible pill + knob. Animates colour + knob position when the input is checked. |
+
+**Behaviour:**
+
+- Click the `.ttui-columns-toggle` → toggles the `hidden` attribute on the sibling `.ttui-columns-popover`, syncs `aria-expanded`.
+- Click outside any open popover → closes them all.
+- Click inside the popover → leaves it open. Each switch flip fires a `change` event the library catches and re-dispatches.
+- Escape → closes the active popover.
+
+**Per-flip event the consumer listens for:**
+
+```js
+document.querySelector('.ttui-columns').addEventListener('ttui:columns-change', function (ev) {
+    var key     = ev.detail.key;     // data-col-key from the toggled input
+    var visible = ev.detail.visible; // true when checked, false when unchecked
+    // …consumer applies the visibility + persists.
+});
+```
+
+The event bubbles, so a single delegated listener on a stable ancestor (the events-section wrapper, the body, etc) survives AJAX swaps of the popover markup.
+
+**No per-element JS init required.** Handlers are document-level + delegated. Markup loaded via AJAX into an existing card just works.
+
+**Gotchas:**
+
+- The `.ttui-columns-popover` MUST be the immediate next sibling of `.ttui-columns-toggle` inside `.ttui-columns`. The JS finds the popover via `toggle.parentNode.querySelector('.ttui-columns-popover')`.
+- The toggle-switch JS-side state lives on the `<input>`'s `checked` property — let the browser handle it. Don't re-render the whole popover on every flip.
+- The library does NOT save anything. Persistence (user_meta / localStorage / AJAX) is the consumer's job.
+
+### 5.13 Pagination
 
 **Purpose:** Numbered pill pagination row, typically at the bottom of a `.ttui-card` containing a data table.
 
@@ -694,7 +768,7 @@ For non-financial domains, map your states to these five semantics:
 - Disable prev/next at boundaries with the `disabled` attribute, NOT by removing them — keeps the row width predictable.
 - Set `data-page` on each button so the click handler can read the target page without parsing the label text (which may be translated).
 
-### 5.13 Bulk actions bar
+### 5.14 Bulk actions bar
 
 **Purpose:** Row that sits between the filter bar and the data table: a bulk-action `<select>`, optional search input, loading spinner, and selected-count counter.
 
@@ -747,7 +821,7 @@ For non-financial domains, map your states to these five semantics:
 - The bulk-action select MUST also carry `.ttui-field` for height/border styling. Bare `.ttui-bulk-op` alone has no visual; the layout rule `.ttui-bulk-op.ttui-field` is a compound selector.
 - Wrap the entire bulk bar PLUS the data table in `.ttui-bulk-form` so the row checkboxes submit with the bulk operation.
 
-### 5.14 Searchable single-select
+### 5.15 Searchable single-select
 
 **Purpose:** Filter-as-you-type dropdown replacing a native `<select>` for lists too long to scroll comfortably (Local Channel, Creator, Tag, etc.).
 
@@ -808,7 +882,7 @@ For non-financial domains, map your states to these five semantics:
 - After an AJAX refresh of the options list, recompute the `.is-selected` option from the hidden input value — don't trust the server-rendered HTML to have the right `.is-selected` if the user changed selection between the request and response.
 - Use `data-value` on each option (not the visible text) to map back to the hidden input value.
 
-### 5.15 Date range picker
+### 5.16 Date range picker
 
 **Purpose:** WC-Analytics-style date range popover hanging below a `.ttui-field` toggle button. Two tabs (Presets / Custom), each with its own pane; Custom includes a month calendar with range-pick interaction.
 
@@ -949,7 +1023,7 @@ For non-financial domains, map your states to these five semantics:
 - Don't put the calendar markup in your view file — render it from JS so it reflects the current draft state. The library styles whatever HTML you render into `.ttui-dr-calendar`.
 - Reference implementation: `assets/admin.js::initDateRange()` in Affiliate Billing. Copy the rendering, range-pick, and state-management logic; the CSS is identical.
 
-### 5.16 Modal
+### 5.17 Modal
 
 **Purpose:** Full-viewport overlay with backdrop + centered content panel. Two flavors: compact confirm modal and large content viewer.
 
@@ -1029,7 +1103,7 @@ For non-financial domains, map your states to these five semantics:
 - For modals that need focus trap or focus restore, layer that logic on top in consumer JS. The library handles dismiss + scroll lock only; focus management is consumer-owned (this is by design — keeps the library small and avoids stomping on plugin-specific focus needs).
 - Use `.ttui-modal--lg` whenever the body is AJAX-loaded or scrollable. The default compact modal has no max-height; long content will overflow.
 
-### 5.17 Settings layout
+### 5.18 Settings layout
 
 **Purpose:** Skeleton for plugin settings pages — optional left sidebar with vertical tab nav + content column with section headers and form cards.
 
@@ -1118,7 +1192,7 @@ The content column auto-fills the full width when there's no sibling sidebar.
 - The dark-active style is intentionally strong (it's the only "selected" affordance). Don't add an additional outline or background to the link's hover state when it's already active — it'll look noisy.
 - For settings pages without tabs, the sidebar can be omitted entirely; you don't need to include an empty `<nav>` placeholder.
 
-### 5.18 Form row
+### 5.19 Form row
 
 **Purpose:** Labeled form field with optional hint. The atom of every settings card.
 
@@ -1167,10 +1241,10 @@ The content column auto-fills the full width when there's no sibling sidebar.
 
 **Gotchas:**
 
-- For inputs styled by this library, use `.ttui-input` / `.ttui-textarea` / `.ttui-select-native` (§5.19). Mixing in raw WP-styled inputs will look mismatched against the labeled row.
+- For inputs styled by this library, use `.ttui-input` / `.ttui-textarea` / `.ttui-select-native` (§5.20). Mixing in raw WP-styled inputs will look mismatched against the labeled row.
 - The label's `for=` MUST match the input's `id` — otherwise clicking the label won't focus the input. Library doesn't enforce this; standard HTML responsibility.
 
-### 5.19 Input (text / textarea / native select)
+### 5.20 Input (text / textarea / native select)
 
 **Purpose:** Standardized text input, textarea, and native `<select>` for settings pages and modals.
 
@@ -1222,7 +1296,7 @@ When in doubt: in a filter bar use `.ttui-field`; in a `.ttui-form-row` use `.tt
 - `.ttui-textarea` opts into `resize: vertical`. If you need a non-resizable textarea (e.g. for very small fields), override locally with `resize: none`.
 - Native `<select>` chevron color is hard-coded to `#98a2b3` (the placeholder color) inside the SVG data URI. If you re-theme `--ttui-accent`, the chevron stays gray — by design (chevrons are passive indicators, not active CTAs).
 
-### 5.20 Empty state
+### 5.21 Empty state
 
 **Purpose:** Dashed-border "no results" panel shown in place of a table when filters yield zero rows.
 

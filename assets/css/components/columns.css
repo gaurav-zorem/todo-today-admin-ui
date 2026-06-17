@@ -1,0 +1,203 @@
+/* columns.css — Show/hide columns popover.
+ *
+ * Companion to .ttui-table-* — gives consumers a Screen-Options-style
+ * dropdown that toggles individual column visibility. The library
+ * handles open/close + click-outside + dispatching a
+ * `ttui:columns-change` CustomEvent; the consumer owns the actual
+ * column-hiding logic (CSS class on the table, persist to user_meta,
+ * etc) by listening for that event.
+ *
+ * Markup contract:
+ *
+ *   <div class="ttui-columns" data-ttui-columns>
+ *     <button type="button" class="ttui-columns-toggle"
+ *             aria-haspopup="true" aria-expanded="false">
+ *       <span class="dashicons dashicons-screenoptions" aria-hidden="true"></span>
+ *       <span class="ttui-columns-toggle-label">Columns</span>
+ *     </button>
+ *     <div class="ttui-columns-popover" hidden>
+ *       <div class="ttui-columns-popover-header">Show / hide columns</div>
+ *       <ul class="ttui-columns-list">
+ *         <li class="ttui-columns-item">
+ *           <label class="ttui-columns-row">
+ *             <span class="ttui-columns-name">Date / Time</span>
+ *             <span class="ttui-toggle-switch">
+ *               <input type="checkbox" class="ttui-toggle-input"
+ *                      data-col-key="date" checked />
+ *               <span class="ttui-toggle-track" aria-hidden="true"></span>
+ *             </span>
+ *           </label>
+ *         </li>
+ *         …
+ *       </ul>
+ *     </div>
+ *   </div>
+ *
+ * Event emitted on each switch flip:
+ *
+ *   element.dispatchEvent(new CustomEvent('ttui:columns-change', {
+ *     detail: { key: '<data-col-key>', visible: <boolean> },
+ *     bubbles: true,
+ *   }));
+ */
+
+.ttui-scope .ttui-columns {
+	position: relative;
+}
+
+.ttui-scope .ttui-columns-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--ttui-border-field, #d0d5dd);
+	background: #fff;
+	border-radius: 6px;
+	font-size: var(--ttui-font-size-sm, 13px);
+	color: var(--ttui-text, #1f2937);
+	cursor: pointer;
+	line-height: 1;
+	font-family: inherit;
+}
+
+.ttui-scope .ttui-columns-toggle:hover {
+	border-color: #98a2b3;
+	background: #f9fafb;
+}
+
+.ttui-scope .ttui-columns-toggle:focus-visible {
+	outline: none;
+	border-color: var(--ttui-accent, #2271b1);
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring, rgba( 34, 113, 177, 0.18 ));
+}
+
+.ttui-scope .ttui-columns-toggle .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 1;
+	color: #475467;
+}
+
+.ttui-scope .ttui-columns-popover {
+	position: absolute;
+	top: calc( 100% + 6px );
+	right: 0;
+	z-index: 50;
+	min-width: 240px;
+	background: #fff;
+	border: 1px solid #e4e7eb;
+	border-radius: 10px;
+	box-shadow:
+		0 12px 24px rgba( 16, 24, 40, 0.12 ),
+		0 4px 8px rgba( 16, 24, 40, 0.06 );
+	padding: 6px 0;
+}
+
+.ttui-scope .ttui-columns-popover-header {
+	padding: 8px 14px 6px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	color: #6b7280;
+	letter-spacing: 0.04em;
+}
+
+.ttui-scope .ttui-columns-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	/* No height cap — let the list grow with its content so the
+	   admin never sees a scrollbar. Column counts in practice are
+	   small (rarely more than ~15) and the popover is anchored
+	   top-right so growing downward is fine. */
+}
+
+.ttui-scope .ttui-columns-item {
+	margin: 0;
+}
+
+.ttui-scope .ttui-columns-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 8px 14px;
+	cursor: pointer;
+	font-size: var(--ttui-font-size-sm, 13px);
+	color: var(--ttui-text, #1f2937);
+	/* line-height matches the toggle pill's 18px height so the text's
+	   line-box shares a midline with the toggle track. */
+	line-height: 18px;
+	/* Anchor for the absolutely-positioned .ttui-toggle-input. With
+	   .ttui-toggle-switch flattened by display: contents, the input
+	   loses its inline parent — the row label takes over as anchor. */
+	position: relative;
+}
+
+.ttui-scope .ttui-columns-name {
+	flex: 1 1 auto;
+	line-height: 18px;
+}
+
+.ttui-scope .ttui-columns-row:hover {
+	background: #f5f7fa;
+}
+
+/* Toggle switch. Checkbox is visually hidden, the .ttui-toggle-track
+   span paints the pill + knob. display: contents collapses the switch
+   box so the track participates directly in the row's flex layout
+   (instead of being centred inside an inline-block whose baseline
+   misaligned the pill vs the label). */
+.ttui-scope .ttui-toggle-switch {
+	display: contents;
+}
+
+.ttui-scope .ttui-toggle-input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+	margin: 0;
+	padding: 0;
+	pointer-events: none;
+}
+
+.ttui-scope .ttui-toggle-track {
+	display: block;
+	width: 32px;
+	height: 18px;
+	flex-shrink: 0;
+	align-self: center;
+	background: #d1d5db;
+	border-radius: 999px;
+	transition: background 0.18s ease;
+	position: relative;
+	cursor: pointer;
+}
+
+.ttui-scope .ttui-toggle-track::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 14px;
+	height: 14px;
+	background: #fff;
+	border-radius: 50%;
+	box-shadow: 0 1px 2px rgba( 16, 24, 40, 0.12 );
+	transition: transform 0.18s ease;
+}
+
+.ttui-scope .ttui-toggle-input:checked + .ttui-toggle-track {
+	background: var(--ttui-accent, #2271b1);
+}
+
+.ttui-scope .ttui-toggle-input:checked + .ttui-toggle-track::after {
+	transform: translateX( 14px );
+}
+
+.ttui-scope .ttui-toggle-input:focus-visible + .ttui-toggle-track {
+	box-shadow: 0 0 0 3px var(--ttui-accent-ring, rgba( 34, 113, 177, 0.18 ));
+}
