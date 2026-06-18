@@ -1,6 +1,6 @@
 # Todo.today Admin UI — Reference for AI agents
 
-> **Version covered:** `0.14.1`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
+> **Version covered:** `0.15.0`. At runtime check `TTUI::version()` (PHP) or `window.TTUI.version` (JS).
 >
 > **What this file is for:** This is the complete reference for AI agents working with the Todo.today Admin UI library. Read it once, then you have everything needed to (a) build a new WordPress admin page using these components or (b) migrate an existing admin page to use them. No external lookups required.
 
@@ -1166,7 +1166,69 @@ The event bubbles, so a single delegated listener on a stable ancestor (the even
 - For modals that need focus trap or focus restore, layer that logic on top in consumer JS. The library handles dismiss + scroll lock only; focus management is consumer-owned (this is by design — keeps the library small and avoids stomping on plugin-specific focus needs).
 - Use `.ttui-modal--lg` whenever the body is AJAX-loaded or scrollable. The default compact modal has no max-height; long content will overflow.
 
-### 5.18 Settings layout
+### 5.18 Drawer
+
+**Purpose:** Right-anchored side panel that slides in over the page. Use for detail / overview views that should stay attached to the current context (no page navigation). Default width is 485px; height fills the viewport.
+
+Drawer vs modal: use a **modal** for confirms or focused tasks the user must complete before continuing; use a **drawer** for "look at this record" detail views where the surrounding list stays meaningful behind a dimmed backdrop.
+
+**Markup:**
+
+```html
+<div class="ttui-drawer" id="user-overview-drawer" hidden>
+    <div class="ttui-drawer-backdrop" data-ttui-drawer-close></div>
+    <aside class="ttui-drawer-panel" role="dialog" aria-modal="true"
+           aria-labelledby="user-overview-drawer-title">
+        <header class="ttui-drawer-head">
+            <button type="button" class="ttui-drawer-close" data-ttui-drawer-close aria-label="Close">
+                <span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+            </button>
+            <h2 id="user-overview-drawer-title" class="ttui-drawer-title">User Overview</h2>
+            <div class="ttui-drawer-actions">
+                <a class="ttui-btn ttui-btn--primary" href="#">Edit User</a>
+            </div>
+        </header>
+        <div class="ttui-drawer-body" id="user-overview-drawer-body">
+            <!-- consumer content; scrolls when taller than viewport -->
+        </div>
+    </aside>
+</div>
+```
+
+**Class reference:**
+
+| Class | Purpose |
+|---|---|
+| `.ttui-drawer` | Outer fixed-position overlay (`inset: 0`, flex justify-end). Required. Toggle visibility via `[hidden]`. |
+| `.ttui-drawer-backdrop` | Semi-transparent backdrop covering the rest of the page. Mark with `data-ttui-drawer-close` to dismiss on click. |
+| `.ttui-drawer-panel` | The 485px white panel on the right. Flex column, full viewport height, slide-in animation. |
+| `.ttui-drawer-head` | Top bar inside the panel (close-X + title + optional CTA). Has the 1px bottom border. |
+| `.ttui-drawer-close` | The 32×32 circular close-X button. Mark with `data-ttui-drawer-close`. |
+| `.ttui-drawer-title` | h2 inside the head bar. Flexes to fill, truncates via `min-width: 0`. |
+| `.ttui-drawer-actions` | Right-aligned slot in the head for an optional primary CTA (e.g. "Edit User"). |
+| `.ttui-drawer-body` | Scrollable content area below the head. `overflow-y: auto`. |
+| `body.ttui-drawer-open` | Applied to `<body>` while any drawer is open. Locks page scroll. |
+
+**Auto-installed JS behavior:**
+
+- Click on any element marked `data-ttui-drawer-close` (or a descendant) inside a `.ttui-drawer` → closes that drawer (sets `hidden`, clears any inline `display`).
+- Esc key → closes the topmost open drawer.
+- The body scroll lock (`body.ttui-drawer-open`) is synced automatically based on which drawers are open.
+
+**Consumer JS responsibilities:**
+
+- **Opening** the drawer: set `drawer.hidden = false`, clear any inline `display: none`, then call `TTUI.refreshDrawerLock()` so `body.ttui-drawer-open` applies. (Closing via the library's `[data-ttui-drawer-close]` triggers or Esc syncs the lock automatically — only opens need the explicit refresh.)
+- **Populating body content** for AJAX-driven drawers (loading placeholder → swap in fetched HTML).
+- **Restoring focus** after close: save `document.activeElement` before opening, restore in your own close callback if you need it.
+
+**Gotchas:**
+
+- ALWAYS mark close triggers with `data-ttui-drawer-close` (the backdrop, the close-X). Without it, the library cannot dismiss the drawer.
+- The library overrides `.ttui-drawer[hidden]` with `display: none !important` so legacy inline `display: flex` from prior markup cannot leak through. Do not fight this — use `[hidden]` to hide and remove it to show.
+- For consumer-specific styling (custom widths, body padding, etc.), keep a secondary plugin class on the outer `.ttui-drawer` element (e.g. `<div class="ttui-drawer my-plugin-drawer">`) and target `.my-plugin-drawer .ttui-drawer-panel` to override. Don't fork the library file.
+- Drawer and modal scroll locks are independent (`ttui-drawer-open` vs `ttui-modal-open`). Don't toggle both at once on the same element.
+
+### 5.19 Settings layout
 
 **Purpose:** Skeleton for plugin settings pages — optional left sidebar with vertical tab nav + content column with section headers and form cards.
 
@@ -1255,7 +1317,7 @@ The content column auto-fills the full width when there's no sibling sidebar.
 - The dark-active style is intentionally strong (it's the only "selected" affordance). Don't add an additional outline or background to the link's hover state when it's already active — it'll look noisy.
 - For settings pages without tabs, the sidebar can be omitted entirely; you don't need to include an empty `<nav>` placeholder.
 
-### 5.19 Form row
+### 5.20 Form row
 
 **Purpose:** Labeled form field with optional hint. The atom of every settings card.
 
@@ -1304,10 +1366,10 @@ The content column auto-fills the full width when there's no sibling sidebar.
 
 **Gotchas:**
 
-- For inputs styled by this library, use `.ttui-input` / `.ttui-textarea` / `.ttui-select-native` (§5.20). Mixing in raw WP-styled inputs will look mismatched against the labeled row.
+- For inputs styled by this library, use `.ttui-input` / `.ttui-textarea` / `.ttui-select-native` (§5.21). Mixing in raw WP-styled inputs will look mismatched against the labeled row.
 - The label's `for=` MUST match the input's `id` — otherwise clicking the label won't focus the input. Library doesn't enforce this; standard HTML responsibility.
 
-### 5.20 Input (text / textarea / native select)
+### 5.21 Input (text / textarea / native select)
 
 **Purpose:** Standardized text input, textarea, and native `<select>` for settings pages and modals.
 
@@ -1359,7 +1421,7 @@ When in doubt: in a filter bar use `.ttui-field`; in a `.ttui-form-row` use `.tt
 - `.ttui-textarea` opts into `resize: vertical`. If you need a non-resizable textarea (e.g. for very small fields), override locally with `resize: none`.
 - Native `<select>` chevron color is hard-coded to `#98a2b3` (the placeholder color) inside the SVG data URI. If you re-theme `--ttui-accent`, the chevron stays gray — by design (chevrons are passive indicators, not active CTAs).
 
-### 5.21 Empty state
+### 5.22 Empty state
 
 **Purpose:** Dashed-border "no results" panel shown in place of a table when filters yield zero rows.
 
@@ -1641,6 +1703,12 @@ Common pre-migration class name patterns and their library equivalents. Adapt pr
 | `<plugin>-modal-info` / `-actions` / `-loading` | `ttui-modal-info` / `-actions` / `-loading` | Compact-variant chrome |
 | `data-<plugin>-close` (attribute) | `data-ttui-modal-close` | Close-trigger marker |
 | `body.<plugin>-modal-open` | `body.ttui-modal-open` | Body scroll lock |
+| `<plugin>-drawer` | `ttui-drawer` | Side drawer overlay |
+| `<plugin>-drawer-backdrop` | `ttui-drawer-backdrop` | Drawer backdrop |
+| `<plugin>-drawer-panel` | `ttui-drawer-panel` | Right-anchored panel |
+| `<plugin>-drawer-head` / `-title` / `-close` / `-actions` / `-body` | `ttui-drawer-head` / `-title` / `-close` / `-actions` / `-body` | Drawer chrome |
+| `data-<plugin>-drawer-close` (attribute) | `data-ttui-drawer-close` | Drawer close-trigger marker |
+| `body.<plugin>-drawer-open` | `body.ttui-drawer-open` | Body scroll lock while drawer open |
 | `<plugin>-admin-body` / `-admin-layout` | `ttui-settings-layout` | Settings page outer flex (sidebar + content) |
 | `<plugin>-admin-sidebar` | `ttui-settings-sidebar` | Settings left nav column |
 | `<plugin>-admin-nav` | `ttui-settings-nav` | Nav `<ul>` inside sidebar |
@@ -1734,6 +1802,7 @@ The library exposes a small global object `window.TTUI` and a PHP facade `TTUI` 
 | `TTUI.register( name, initFn )` | function | Register a component initializer for `data-ttui-<name>` elements. Currently unused by shipped components — reserved for future extensions. |
 | `TTUI.scan( root )` | function | Re-walks `root` (defaults to `document`) and instantiates any newly inserted `data-ttui-*` components. Also re-evaluates the floating table-scroll proxy. |
 | `TTUI.refreshModalLock()` | function | Sync `body.ttui-modal-open` against the current set of open `.ttui-modal` elements. Call after programmatically opening a modal so the body scroll lock applies immediately. |
+| `TTUI.refreshDrawerLock()` | function | Sync `body.ttui-drawer-open` against the current set of open `.ttui-drawer` elements. Call after programmatically opening a drawer so the body scroll lock applies immediately. |
 | `TTUI.setLoading( loader, on )` | function | Toggle the `[hidden]` attribute on a `.ttui-filter-loading` element and, when the element carries a `data-ttui-loading-target` selector, add/remove `.ttui-is-loading` on every matching node. `loader` accepts either a DOM element or a CSS selector string. See §5.5 for the markup contract. |
 
 ### 7.3 Auto-installed behaviors
@@ -1757,6 +1826,12 @@ Single shared `.ttui-table-scroll-proxy` element pinned to viewport bottom. On s
 Global delegated click + Esc handler. Clicking any element marked `data-ttui-modal-close` (or a descendant) inside a `.ttui-modal` closes that modal. Esc closes the topmost open modal. Body scroll lock (`body.ttui-modal-open`) is synced automatically.
 
 **Required markup contract:** put `data-ttui-modal-close` on every element that should close the modal (backdrop, close-X, Cancel buttons). The library does not auto-close on backdrop click without this attribute.
+
+#### Drawer
+
+Global delegated click + Esc handler. Clicking any element marked `data-ttui-drawer-close` (or a descendant) inside a `.ttui-drawer` closes that drawer. Esc closes the topmost open drawer. Body scroll lock (`body.ttui-drawer-open`) is synced automatically on close; on open, the consumer must call `TTUI.refreshDrawerLock()` to apply the lock.
+
+**Required markup contract:** put `data-ttui-drawer-close` on every element that should close the drawer (backdrop, close-X). The library does not auto-close on backdrop click without this attribute.
 
 ### 7.4 When you DO need to call `TTUI.scan(root)`
 

@@ -86,6 +86,7 @@
 		installColumnsGlobalHandlers();
 		installTableScrollProxy();
 		installModalGlobalHandlers();
+		installDrawerGlobalHandlers();
 	}
 
 	/* ------------------------------------------------------------------
@@ -461,6 +462,87 @@
 		syncBodyModalLock();
 	}
 
+	/* ------------------------------------------------------------------
+	 * Drawer (right-anchored side panel).
+	 *
+	 * Markup contract — see assets/css/components/drawer.css for the full
+	 * markup example. Same close-trigger pattern as the modal:
+	 *
+	 *   <div class="ttui-drawer" id="my-drawer" hidden>
+	 *     <div class="ttui-drawer-backdrop" data-ttui-drawer-close></div>
+	 *     <aside class="ttui-drawer-panel">
+	 *       <header class="ttui-drawer-head">
+	 *         <button data-ttui-drawer-close>…</button>
+	 *         <h2 class="ttui-drawer-title">…</h2>
+	 *         <div class="ttui-drawer-actions">…</div>
+	 *       </header>
+	 *       <div class="ttui-drawer-body">…consumer content…</div>
+	 *     </aside>
+	 *   </div>
+	 *
+	 * Behaviour:
+	 *   - Click on [data-ttui-drawer-close] (or descendant) inside a
+	 *     .ttui-drawer closes that drawer.
+	 *   - Esc closes the topmost open drawer.
+	 *   - body.ttui-drawer-open while at least one drawer is open, so
+	 *     the page beneath stops scrolling.
+	 * ------------------------------------------------------------------ */
+
+	function installDrawerGlobalHandlers() {
+		document.addEventListener('click', function (event) {
+			var closer = event.target.closest('[data-ttui-drawer-close]');
+			if (!closer) {
+				return;
+			}
+			var drawer = closer.closest('.ttui-drawer');
+			if (!drawer) {
+				return;
+			}
+			closeDrawer(drawer);
+		});
+
+		document.addEventListener('keydown', function (event) {
+			if (event.key !== 'Escape') {
+				return;
+			}
+			var openDrawers = getOpenDrawers();
+			if (!openDrawers.length) {
+				return;
+			}
+			closeDrawer(openDrawers[openDrawers.length - 1]);
+		});
+	}
+
+	function getOpenDrawers() {
+		var all = document.querySelectorAll('.ttui-drawer');
+		var open = [];
+		for (var i = 0; i < all.length; i++) {
+			if (!all[i].hidden && all[i].style.display !== 'none') {
+				open.push(all[i]);
+			}
+		}
+		return open;
+	}
+
+	function closeDrawer(drawer) {
+		drawer.hidden = true;
+		drawer.style.display = 'none';
+		drawer.setAttribute('aria-hidden', 'true');
+		syncBodyDrawerLock();
+	}
+
+	function syncBodyDrawerLock() {
+		if (getOpenDrawers().length) {
+			document.body.classList.add('ttui-drawer-open');
+		} else {
+			document.body.classList.remove('ttui-drawer-open');
+		}
+	}
+
+	function refreshDrawerLock() {
+		syncBodyDrawerLock();
+	}
+
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', onReady);
 	} else {
@@ -499,6 +581,14 @@
 		 */
 		refreshModalLock: function () {
 			refreshModalLock();
+		},
+
+		/**
+		 * Same as refreshModalLock but for .ttui-drawer elements. Call
+		 * after toggling drawer.hidden so body.ttui-drawer-open syncs.
+		 */
+		refreshDrawerLock: function () {
+			refreshDrawerLock();
 		},
 
 		/**

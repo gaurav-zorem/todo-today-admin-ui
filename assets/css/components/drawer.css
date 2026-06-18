@@ -1,0 +1,149 @@
+/* drawer.css — right-anchored side panel.
+ *
+ * Use for detail / overview views that should slide in over the page
+ * without leaving it. Width defaults to 485 px (consumer override-able
+ * via custom CSS); height is 100vh; backdrop dims the page beneath.
+ *
+ * Markup contract:
+ *
+ *   <div class="ttui-drawer" id="my-drawer" hidden>
+ *     <div class="ttui-drawer-backdrop" data-ttui-drawer-close></div>
+ *     <aside class="ttui-drawer-panel" role="dialog" aria-modal="true"
+ *            aria-labelledby="my-drawer-title">
+ *       <header class="ttui-drawer-head">
+ *         <button class="ttui-drawer-close" data-ttui-drawer-close
+ *                 aria-label="Close">
+ *           <span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+ *         </button>
+ *         <h2 id="my-drawer-title" class="ttui-drawer-title">My title</h2>
+ *         <div class="ttui-drawer-actions">
+ *           <!-- optional primary CTA goes here, e.g.:                -->
+ *           <a class="ttui-btn ttui-btn--primary" href="…">Edit</a>
+ *         </div>
+ *       </header>
+ *       <div class="ttui-drawer-body">
+ *         <!-- consumer content; scrolls when taller than viewport -->
+ *       </div>
+ *     </aside>
+ *   </div>
+ *
+ * Behaviour (auto-installed by ttui.js):
+ *  - Any click on [data-ttui-drawer-close] inside a .ttui-drawer closes
+ *    that drawer (toggles `hidden` + clears any inline display:none).
+ *  - Esc closes the topmost open drawer.
+ *  - While at least one drawer is open, <body> carries
+ *    .ttui-drawer-open so the page beneath stops scrolling.
+ *
+ * Opening is the consumer's job — set `drawer.hidden = false`, clear
+ * any inline `display: none`, then call `TTUI.refreshDrawerLock()`
+ * so `body.ttui-drawer-open` applies. (Closing via the library's
+ * [data-ttui-drawer-close] triggers or Esc syncs the lock
+ * automatically.)
+ */
+
+.ttui-scope .ttui-drawer,
+.ttui-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	display: flex;
+	justify-content: flex-end;
+}
+
+.ttui-scope .ttui-drawer[hidden],
+.ttui-drawer[hidden] {
+	display: none !important;
+}
+
+body.ttui-drawer-open {
+	overflow: hidden;
+}
+
+.ttui-drawer-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba( 15, 23, 42, 0.45 );
+	cursor: pointer;
+}
+
+.ttui-drawer-panel {
+	position: relative;
+	width: 485px;
+	max-width: 100%;
+	height: 100%;
+	background: #fff;
+	box-shadow: -10px 0 30px rgba( 0, 0, 0, 0.15 );
+	display: flex;
+	flex-direction: column;
+	animation: ttui-drawer-in 0.18s ease-out;
+}
+
+@keyframes ttui-drawer-in {
+	from { transform: translateX( 20px ); opacity: 0; }
+	to   { transform: translateX( 0 ); opacity: 1; }
+}
+
+.ttui-drawer-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 16px 20px;
+	border-bottom: 1px solid #e5e7eb;
+	flex-shrink: 0;
+}
+
+.ttui-drawer-close {
+	width: 32px;
+	height: 32px;
+	border: 1px solid #d1d5db;
+	background: #fff;
+	border-radius: 999px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #6b7280;
+	padding: 0;
+	flex-shrink: 0;
+	transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ttui-drawer-close:hover {
+	background: #f3f4f6;
+	color: #111827;
+	border-color: #b1b6bc;
+}
+
+.ttui-drawer-close:focus-visible {
+	outline: none;
+	border-color: var( --ttui-accent, #2271b1 );
+	box-shadow: 0 0 0 3px var( --ttui-accent-ring, rgba( 34, 113, 177, 0.18 ) );
+}
+
+.ttui-drawer-close .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.ttui-drawer-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+	color: #111827;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.ttui-drawer-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.ttui-drawer-body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: 18px 20px 28px;
+}
