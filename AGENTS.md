@@ -1781,7 +1781,7 @@ The library exposes a small global object `window.TTUI` and a PHP facade `TTUI` 
 
 | Method | Returns | Purpose |
 |---|---|---|
-| `TTUI::register_assets()` | void | Internal — called on `admin_enqueue_scripts` priority 5. Registers handles but doesn't enqueue. |
+| `TTUI::register_assets()` | void | Internal — called on `admin_enqueue_scripts` priority 5. Registers handles but doesn't enqueue. Also registers the Inter + Material Symbols Google Fonts as deps of `STYLE_HANDLE`, so they load automatically with the stylesheet. |
 | `TTUI::enqueue()` | void | Enqueues both CSS and JS. Most common call. |
 | `TTUI::enqueue_style()` | void | Enqueues only CSS. |
 | `TTUI::enqueue_script()` | void | Enqueues only JS. |
@@ -1790,8 +1790,10 @@ The library exposes a small global object `window.TTUI` and a PHP facade `TTUI` 
 
 | Constant | Value | Purpose |
 |---|---|---|
-| `TTUI::STYLE_HANDLE` | `'ttui-css'` | Use as a dep when enqueuing your own styles. |
+| `TTUI::STYLE_HANDLE` | `'ttui-css'` | Use as a dep when enqueuing your own styles. Depends on `FONTS_HANDLE` + `ICONS_HANDLE`, so enqueuing it pulls in the webfonts too. |
 | `TTUI::SCRIPT_HANDLE` | `'ttui-js'` | Use as a dep when enqueuing your own scripts. |
+| `TTUI::FONTS_HANDLE` | `'ttui-fonts'` | Inter Google Font. Auto-loaded as a dep of `STYLE_HANDLE`. |
+| `TTUI::ICONS_HANDLE` | `'ttui-material-symbols'` | Material Symbols Outlined Google Font. Auto-loaded as a dep of `STYLE_HANDLE`. |
 | `TTUI_VERSION` | `'0.8.0'` | Defined at plugin bootstrap. |
 
 ### 7.2 JavaScript — `window.TTUI`
@@ -1934,7 +1936,7 @@ Defined in `assets/css/tokens.css`. Grouped:
 
 | Token | Default | Purpose |
 |---|---|---|
-| `--ttui-font` | `'Inter', system-ui` stack | Default font family |
+| `--ttui-font` | `'Inter', system-ui` stack | Default font family. The library loads the Inter webfont itself (via `FONTS_HANDLE`), so consumers don't need to enqueue it. |
 | `--ttui-font-size` | `14px` | Default body size |
 | `--ttui-font-size-sm` | `13px` | Small (table cells, pagination buttons) |
 | `--ttui-font-size-xs` | `11px` | Extra small (version pill, thead labels) |

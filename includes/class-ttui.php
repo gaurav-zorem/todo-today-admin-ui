@@ -27,6 +27,8 @@ class TTUI {
 
 	const STYLE_HANDLE  = 'ttui-css';
 	const SCRIPT_HANDLE = 'ttui-js';
+	const FONTS_HANDLE  = 'ttui-fonts';
+	const ICONS_HANDLE  = 'ttui-material-symbols';
 
 	/**
 	 * Registers (but does not enqueue) all library handles.
@@ -34,10 +36,31 @@ class TTUI {
 	 * Hooked at admin_enqueue_scripts priority 5 by the plugin bootstrap.
 	 */
 	public static function register_assets() {
+		// Webfonts the design tokens assume. --ttui-font leads with 'Inter',
+		// and the page-header / brand-mark components render Material Symbols
+		// glyphs. The library OWNS loading these so every consumer is
+		// consistent — without them, Inter falls back to the system font
+		// (Segoe UI on Windows) and the header looks different per machine.
+		// `null` version: these are Google Fonts URLs with their own query
+		// string; WP's ?ver= would corrupt them.
+		wp_register_style(
+			self::FONTS_HANDLE,
+			'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+			array(),
+			null
+		);
+
+		wp_register_style(
+			self::ICONS_HANDLE,
+			'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0',
+			array(),
+			null
+		);
+
 		wp_register_style(
 			self::STYLE_HANDLE,
 			TTUI_URL . 'assets/css/ttui.css',
-			array(),
+			array( self::FONTS_HANDLE, self::ICONS_HANDLE ),
 			TTUI_VERSION
 		);
 
